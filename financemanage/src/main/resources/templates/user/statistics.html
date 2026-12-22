@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Thống kê tài chính - FinanceManage</title>
+
+    <link rel="stylesheet" th:href="@{/css/index_style.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar_style.css}">
+    <link rel="stylesheet" th:href="@{/css/statistics_style.css}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <!-- NAVBAR -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="main-content">
+
+        <div class="stats-page">
+
+            <!-- =========================================
+                 HEADER VÀ BỘ LỌC
+            ========================================== -->
+            <header class="stats-header">
+
+                <div class="stats-heading">
+                    <span class="stats-eyebrow">
+                        PHÂN TÍCH TÀI CHÍNH
+                    </span>
+
+                    <h1>Thống kê tài chính</h1>
+
+                    <p>
+                        Theo dõi thu nhập, chi tiêu, ngân sách,
+                        tiết kiệm và công nợ của bạn.
+                    </p>
+                </div>
+
+                <form th:action="@{/statistics}"
+                      method="get"
+                      class="stats-filter"
+                      id="statisticsFilter">
+
+                    <div class="stats-filter-group">
+
+                        <label for="statsPeriod">
+                            Khoảng thời gian
+                        </label>
+
+                        <select id="statsPeriod"
+                                name="period">
+
+                            <option value="month"
+                                    th:selected="${period == 'month'}">
+                                Tháng này
+                            </option>
+
+                            <option value="lastMonth"
+                                    th:selected="${period == 'lastMonth'}">
+                                Tháng trước
+                            </option>
+
+                            <option value="quarter"
+                                    th:selected="${period == 'quarter'}">
+                                3 tháng gần đây
+                            </option>
+
+                            <option value="year"
+                                    th:selected="${period == 'year'}">
+                                Năm nay
+                            </option>
+
+                            <option value="custom"
+                                    th:selected="${period == 'custom'}">
+                                Tùy chọn ngày
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="stats-filter-group stats-date-filter"
+                         id="customStartField">
+
+                        <label for="startDate">Từ ngày</label>
+
+                        <input type="date"
+                               id="startDate"
+                               name="startDate"
+                               th:value="${startDate}">
+                    </div>
+
+                    <div class="stats-filter-group stats-date-filter"
+                         id="customEndField">
+
+                        <label for="endDate">Đến ngày</label>
+
+                        <input type="date"
+                               id="endDate"
+                               name="endDate"
+                               th:value="${endDate}">
+                    </div>
+
+                    <button type="submit"
+                            class="stats-btn stats-btn-primary">
+                        Xem thống kê
+                    </button>
+
+                </form>
+
+            </header>
+
+            <!-- =========================================
+                 KHOẢNG THỜI GIAN ĐANG XEM
+            ========================================== -->
+            <div class="stats-period-note">
+
+                Số liệu thu–chi từ
+
+                <strong th:text="${#temporals.format(
+                    startDate, 'dd/MM/yyyy'
+                )}">
+                    01/10/2026
+                </strong>
+
+                đến
+
+                <strong th:text="${#temporals.format(
+                    endDate, 'dd/MM/yyyy'
+                )}">
+                    15/10/2026
+                </strong>.
+
+                Số dư ví, tiền đang giữ trong mục tiêu và công nợ
+                là số liệu hiện tại, không phải số dư lịch sử tại ngày kết thúc.
+
+            </div>
+
+            <!-- =========================================
+                 TỔNG QUAN THU CHI
+            ========================================== -->
+            <section class="stats-summary">
+
+                <!-- TỔNG THU -->
+                <article class="stats-summary-card">
+
+                    <div class="stats-card-top">
+                        <div class="stats-icon income-icon">↙</div>
+
+                        <span class="stats-card-label">
+                            Tổng thu nhập
+                        </span>
+                    </div>
+
+                    <div class="stats-card-value income-value"
+                         th:text="${#numbers.formatDecimal(
+                            totalIncome, 0, 'COMMA', 0, 'POINT'
+                         ) + ' ₫'}">
+                        0 ₫
+                    </div>
+
+                    <span class="stats-muted"
+                          th:text="${incomeCount + ' giao dịch thu'}">
+                        0 giao dịch thu
+                    </span>
+
+                </article>
+
+                <!-- TỔNG CHI -->
+                <article class="stats-summary-card">
+
+                    <div class="stats-card-top">
+                        <div class="stats-icon expense-icon">↗</div>
+
+                        <span class="stats-card-label">
+                            Tổng chi tiêu
+                        </span>
+                    </div>
+
+                    <div class="stats-card-value expense-value"
+                         th:text="${#numbers.formatDecimal(
+                            totalExpense, 0, 'COMMA', 0, 'POINT'
+                         ) + ' ₫'}">
+                        0 ₫
+                    </div>
+
+                    <span class="stats-muted"
+                          th:text="${expenseCount + ' giao dịch chi'}">
+                        0 giao dịch chi
+                    </span>
+
+                </article>
+
+                <!-- CHÊNH LỆCH THU CHI -->
+                <article class="stats-summary-card">
+
+                    <div class="stats-card-top">
+                        <div class="stats-icon balance-icon">⇄</div>
+
+                        <span class="stats-card-label">
+                            Chênh lệch thu - chi
+                        </span>
+                    </div>
+
+                    <div class="stats-card-value"
+                         th:classappend="${netAmount.compareTo(
+                            T(java.math.BigDecimal).ZERO
+                         ) >= 0 ? ' income-value' : ' expense-value'}"
+                         th:text="${#numbers.formatDecimal(
+                            netAmount, 0, 'COMMA', 0, 'POINT'
+                         ) + ' ₫'}">
+                        0 ₫
+                    </div>
+
+                    <span class="stats-muted">
+                        Tổng thu nhập trừ tổng chi tiêu
+                    </span>
+
+                </article>
+
+                <!-- TỶ LỆ TIẾT KIỆM -->
+                <article class="stats-summary-card">
+
+                    <div class="stats-card-top">
+                        <div class="stats-icon saving-icon">◎</div>
+
+                        <span class="stats-card-label">
+                            Tỷ lệ tiết kiệm
+                        </span>
+                    </div>
+
+                    <div class="stats-card-value"
+                         th:text="${#numbers.formatDecimal(
+                            savingRate, 1, 'COMMA', 2, 'POINT'
+                         ) + '%'}">
+                        0%
+                    </div>
+
+                    <span class="stats-muted">
+                        (Thu - chi) / thu nhập
+                    </span>
+
+                </article>
+
+            </section>
+
+            <!-- =========================================
+                 BIỂU ĐỒ THU NHẬP VÀ CHI TIÊU
+            ========================================== -->
+            <section class="stats-panel">
+
+                <div class="stats-panel-header">
+
+                    <div>
+                        <h2>Thu nhập và chi tiêu</h2>
+
+                        <p th:text="${periodLabel}">
+                            Tháng này
+                        </p>
+                    </div>
+
+                    <div class="stats-legend">
+
+                        <span>
+                            <i class="legend-dot income-dot"></i>
+                            Thu nhập
+                        </span>
+
+                        <span>
+                            <i class="legend-dot expense-dot"></i>
+                            Chi tiêu
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="stats-empty-chart"
+                     th:if="${noTransactions}">
+
+                    Chưa có giao dịch thu hoặc chi
+                    trong khoảng thời gian này.
+
+                </div>
+
+                <div class="stats-main-chart"
+                     th:unless="${noTransactions}">
+
+                    <canvas id="incomeExpenseChart"></canvas>
+
+                </div>
+
+            </section>
+
+            <!-- =========================================
+                 CƠ CẤU CHI TIÊU VÀ PHÂN TÍCH
+            ========================================== -->
+            <section class="stats-chart-grid">
+
+                <!-- CƠ CẤU CHI TIÊU -->
+                <article class="stats-panel">
+
+                    <div class="stats-panel-header">
+
+                        <div>
+                            <h2>Cơ cấu chi tiêu</h2>
+
+                            <p>
+                                Phân loại theo danh mục của giao dịch chi.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="stats-empty"
+                         th:if="${#lists.isEmpty(categoryStats)}">
+
+                        Chưa có khoản chi nào trong kỳ.
+
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(categoryStats)}">
+
+                        <div class="stats-doughnut-wrapper">
+                            <canvas id="expenseCategoryChart"></canvas>
+                        </div>
+
+                        <div class="stats-category-list">
+
+                            <div class="stats-category-item"
+                                 th:each="item : ${categoryStats}">
+
+                                <span class="category-color"
+                                      th:style="${item.color != null
+                                          and !item.color.isEmpty()
+                                          ? 'background-color: ' + item.color
+                                          : 'background-color: #6c5ce7'}">
+                                </span>
+
+                                <span class="category-name"
+                                      th:text="${item.name}">
+                                    Ăn uống
+                                </span>
+
+                                <strong th:text="${#numbers.formatDecimal(
+                                    item.amount,
+                                    0, 'COMMA', 0, 'POINT'
+                                ) + ' ₫'}">
+                                    0 ₫
+                                </strong>
+
+                                <small th:text="${#numbers.formatDecimal(
+                                    item.percentage,
+                                    1, 'COMMA', 1, 'POINT'
+                                ) + '%'}">
+                                    0%
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- PHÂN TÍCH CHI TIÊU -->
+                <article class="stats-panel">
+
+                    <div class="stats-panel-header">
+
+                        <div>
+                            <h2>Phân tích chi tiêu</h2>
+
+                            <p>
+                                Các chỉ số lấy từ dữ liệu đã lưu.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="stats-insight-list">
+
+                        <div class="stats-insight-item">
+
+                            <div class="insight-icon purple-bg">₫</div>
+
+                            <div class="insight-content">
+
+                                <span>
+                                    Chi tiêu trung bình mỗi ngày
+                                </span>
+
+                                <strong th:text="${#numbers.formatDecimal(
+                                    averageDailyExpense,
+                                    0, 'COMMA', 0, 'POINT'
+                                ) + ' ₫'}">
+                                    0 ₫
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="stats-insight-item">
+
+                            <div class="insight-icon green-bg">◎</div>
+
+                            <div class="insight-content">
+
+                                <span>Danh mục chi nhiều nhất</span>
+
+                                <strong th:text="${largestCategory}">
+                                    Chưa có dữ liệu
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="stats-insight-item">
+
+                            <div class="insight-icon orange-bg">⇄</div>
+
+                            <div class="insight-content">
+
+                                <span>Số giao dịch trong kỳ</span>
+
+                                <strong th:text="${transactionCount + ' giao dịch'}">
+                                    0 giao dịch
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="stats-insight-item">
+
+                            <div class="insight-icon blue-bg">▤</div>
+
+                            <div class="insight-content">
+
+                                <span>Ngân sách vượt hạn mức</span>
+
+                                <strong th:text="${exceededBudgetCount + ' ngân sách'}">
+                                    0 ngân sách
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- =========================================
+                 SỐ DƯ VÍ, TIẾT KIỆM VÀ CÔNG NỢ
+            ========================================== -->
+            <section class="stats-secondary-grid">
+
+                <!-- SỐ DƯ VÍ -->
+                <article class="stats-panel stats-metric-panel">
+
+                    <div class="stats-panel-header">
+
+                        <div>
+                            <h2>Số dư ví hiện tại</h2>
+
+                            <p>Tổng số dư từ Wallet</p>
+                        </div>
+
+                        <div class="stats-icon balance-icon">▣</div>
+
+                    </div>
+
+                    <div class="stats-large-value"
+                         th:text="${#numbers.formatDecimal(
+                            totalWalletBalance,
+                            0, 'COMMA', 0, 'POINT'
+                         ) + ' ₫'}">
+                        0 ₫
+                    </div>
+
+                    <div class="stats-small-line"
+                         th:text="${walletCount + ' ví'}">
+                        0 ví
+                    </div>
+
+                </article>
+
+                <!-- TIẾT KIỆM -->
+                <article class="stats-panel stats-metric-panel">
+
+                    <div class="stats-panel-header">
+
+                        <div>
+                            <h2>Mục tiêu tiết kiệm</h2>
+
+                            <p>
+                                Số tiền hiện đang giữ trong các mục tiêu ACTIVE
+                            </p>
+                        </div>
+
+                        <div class="stats-icon saving-icon">◎</div>
+
+                    </div>
+
+                    <div class="stats-large-value income-value"
+                         th:text="${#numbers.formatDecimal(
+                            heldGoalAmount,
+                            0, 'COMMA', 0, 'POINT'
+                         ) + ' ₫'}">
+                        0 ₫
+                    </div>
+
+                    <div class="stats-pills">
+
+                        <span th:text="${activeGoalCount + ' đang thực hiện'}">
+                            0 đang thực hiện
+                        </span>
+
+                        <span th:text="${completedGoalCount + ' hoàn thành'}">
+                            0 hoàn thành
+                        </span>
+
+                    </div>
+
+                    <div class="stats-small-line">
+
+                        Tổng tiền góp trong kỳ:
+
+                        <strong th:text="${#numbers.formatDecimal(
+                            contributionsInPeriod,
+                            0, 'COMMA', 0, 'POINT'
+                        ) + ' ₫'}">
+                            0 ₫
+                        </strong>
+
+                        (<span th:text="${contributionsCountInPeriod}">0</span>
+                        lượt góp)
+
+                    </div>
+
+
+                </article>
+
+                <!-- CÔNG NỢ -->
+                <article class="stats-panel stats-metric-panel">
+
+                    <div class="stats-panel-header">
+
+                        <div>
+                            <h2>Công nợ đang còn</h2>
+
+                            <p>
+                                Tính từ Debt và DebtPayment
+                            </p>
+                        </div>
+
+                        <div class="stats-icon expense-icon">↔</div>
+
+                    </div>
+
+                    <div class="debt-stat-row">
+
+                        <span>Bạn còn phải trả</span>
+
+                        <strong class="expense-value"
+                                th:text="${#numbers.formatDecimal(
+                                    borrowedRemaining,
+                                    0, 'COMMA', 0, 'POINT'
+                                ) + ' ₫'}">
+                            0 ₫
+                        </strong>
+
+                    </div>
+
+                    <div class="debt-stat-row">
+
+                        <span>Người khác còn nợ bạn</span>
+
+                        <strong class="income-value"
+                                th:text="${#numbers.formatDecimal(
+                                    lentRemaining,
+                                    0, 'COMMA', 0, 'POINT'
+                                ) + ' ₫'}">
+                            0 ₫
+                        </strong>
+
+                    </div>
+
+                    <div class="debt-stat-row">
+
+                        <span>Đã thanh toán lũy kế</span>
+
+                        <strong th:text="${#numbers.formatDecimal(
+                            paidOnDebtsAllTime,
+                            0, 'COMMA', 0, 'POINT'
+                        ) + ' ₫'}">
+                            0 ₫
+                        </strong>
+
+                    </div>
+
+                    <div class="stats-small-line">
+
+                        Thanh toán trong kỳ:
+
+                        <strong th:text="${#numbers.formatDecimal(
+                            debtPaymentsInPeriod,
+                            0, 'COMMA', 0, 'POINT'
+                        ) + ' ₫'}">
+                            0 ₫
+                        </strong>
+
+                        (<span th:text="${debtPaymentsCountInPeriod}">0</span>
+                        lần)
+
+                    </div>
+
+                    <div class="stats-small-line"
+                         th:text="${activeDebtCount + ' khoản nợ đang hoạt động'}">
+                        0 khoản nợ đang hoạt động
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- =========================================
+                 GIAO DỊCH GẦN ĐÂY
+            ========================================== -->
+            <section class="stats-panel stats-transactions-panel">
+
+                <div class="stats-panel-header">
+
+                    <div>
+                        <h2>Giao dịch trong kỳ</h2>
+
+                        <p>
+                            Tối đa 10 giao dịch gần nhất
+                            theo ngày giao dịch.
+                        </p>
+                    </div>
+
+                    <a th:href="@{/transactions}"
+                       class="stats-view-all">
+                        Quản lý giao dịch →
+                    </a>
+
+                </div>
+
+                <div class="stats-empty"
+                     th:if="${#lists.isEmpty(recentTransactions)}">
+
+                    Không có giao dịch nào trong khoảng thời gian này.
+
+                </div>
+
+                <div class="stats-table-wrapper"
+                     th:unless="${#lists.isEmpty(recentTransactions)}">
+
+                    <table class="stats-table">
+
+                        <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Giao dịch</th>
+                            <th>Danh mục</th>
+                            <th>Ví</th>
+                            <th>Loại</th>
+                            <th class="text-right">Số tiền</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="transaction : ${recentTransactions}">
+
+                            <!-- NGÀY -->
+                            <td th:text="${#temporals.format(
+                                transaction.transactionDate,
+                                'dd/MM/yyyy'
+                            )}">
+                                15/10/2026
+                            </td>
+
+                            <!-- TÊN GIAO DỊCH -->
+                            <td>
+
+                                <div class="transaction-info">
+
+                                    <div class="transaction-avatar"
+                                         th:classappend="${transaction.type == 'INCOME'
+                                             ? ' salary-avatar' : ' food-avatar'}"
+                                         th:text="${transaction.type == 'INCOME'
+                                             ? '＋' : '−'}">
+                                        −
+                                    </div>
+
+                                    <div>
+
+                                        <strong th:text="${transaction.description != null
+                                            and !transaction.description.isEmpty()
+                                            ? transaction.description
+                                            : (transaction.category != null
+                                                ? transaction.category.name
+                                                : 'Giao dịch')}">
+                                            Giao dịch
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- DANH MỤC -->
+                            <td th:text="${transaction.category != null
+                                ? transaction.category.name
+                                : 'Chưa phân loại'}">
+                                Ăn uống
+                            </td>
+
+                            <!-- VÍ -->
+                            <td th:text="${transaction.wallet != null
+                                ? transaction.wallet.name
+                                : '—'}">
+                                Ví tiền mặt
+                            </td>
+
+                            <!-- LOẠI -->
+                            <td>
+
+                                <span th:if="${transaction.type == 'INCOME'}"
+                                      class="transaction-type income-type">
+                                    Thu nhập
+                                </span>
+
+                                <span th:if="${transaction.type == 'EXPENSE'}"
+                                      class="transaction-type expense-type">
+                                    Chi tiêu
+                                </span>
+
+                            </td>
+
+                            <!-- SỐ TIỀN -->
+                            <td class="text-right"
+                                th:classappend="${transaction.type == 'INCOME'
+                                    ? ' amount-income' : ' amount-expense'}"
+                                th:text="${(transaction.type == 'INCOME'
+                                    ? '+' : '−') + #numbers.formatDecimal(
+                                        transaction.amount,
+                                        0, 'COMMA', 0, 'POINT'
+                                    ) + ' ₫'}">
+                                0 ₫
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="stats-table-footer"
+                     th:if="${#lists.size(recentTransactions) >= 10}">
+
+                    Hiển thị tối đa 10 giao dịch gần nhất trong kỳ.
+
+                </div>
+
+            </section>
+
+            <!-- =========================================
+                 GHI CHÚ NGHIỆP VỤ
+            ========================================== -->
+            <div class="stats-disclaimer">
+
+                Thu nhập và chi tiêu thông thường lấy từ
+                <code>Transaction</code>.
+
+                Góp mục tiêu và thanh toán nợ được thống kê riêng,
+                vì các chức năng hiện tại cập nhật số dư ví trực tiếp
+                mà không tạo bản ghi Transaction.
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+<script th:inline="javascript">
+    window.statisticsChartData = {
+        chartLabels: /*[[${chartLabels}]]*/ [],
+        chartIncome: /*[[${chartIncome}]]*/ [],
+        chartExpense: /*[[${chartExpense}]]*/ [],
+        categoryLabels: /*[[${categoryChartLabels}]]*/ [],
+        categoryValues: /*[[${categoryChartValues}]]*/ [],
+        categoryColors: /*[[${categoryChartColors}]]*/ []
+    };
+</script>
+<script th:src="@{/js/statistic.js}"></script>
+
+
+</body>
+</html>

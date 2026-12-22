@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý khoản nợ - FinanceManage</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/index_style.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/navbar_style.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/debt_style.css}">
+
+</head>
+
+
+<body>
+
+<div class="page-container">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="main-content">
+
+        <!-- THÔNG BÁO THÀNH CÔNG -->
+        <div th:if="${successMessage}"
+            th:text="${successMessage}"
+            style="padding: 12px 16px;
+                    margin-bottom: 20px;
+                    border-radius: 8px;
+                    background: #d1fae5;
+                    color: #065f46;">
+        </div>
+
+        <!-- THÔNG BÁO LỖI -->
+        <div th:if="${errorMessage}"
+            th:text="${errorMessage}"
+            style="padding: 12px 16px;
+                    margin-bottom: 20px;
+                    border-radius: 8px;
+                    background: #fee2e2;
+                    color: #991b1b;">
+        </div>
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Quản lý khoản nợ
+                </h1>
+
+                <p>
+                    Theo dõi các khoản bạn đang nợ
+                    và các khoản người khác đang nợ bạn.
+                </p>
+
+            </div>
+
+
+            <a th:href="@{/debts/create}"
+               class="btn-primary">
+
+                + Thêm khoản nợ
+
+            </a>
+
+        </div>
+
+
+        <!-- =================================================
+             SUMMARY
+        ================================================== -->
+
+        <div class="debt-summary">
+
+
+            <div class="summary-card">
+
+                <div class="summary-label">
+                    Đang còn nợ
+                </div>
+
+                <div class="summary-value"
+                     th:text="${#lists.size(activeDebts)}">
+
+                    0
+
+                </div>
+
+                <div class="summary-description">
+                    Khoản đang hoạt động
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-label">
+                    Đã hoàn tất
+                </div>
+
+                <div class="summary-value"
+                     th:text="${#lists.size(paidDebts)}">
+
+                    0
+
+                </div>
+
+                <div class="summary-description">
+                    Khoản đã thanh toán đủ
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-label">
+                    Đã hủy
+                </div>
+
+                <div class="summary-value"
+                     th:text="${#lists.size(cancelledDebts)}">
+
+                    0
+
+                </div>
+
+                <div class="summary-description">
+                    Khoản đã hủy
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             TABS
+        ================================================== -->
+
+        <div class="debt-tabs">
+
+            <button type="button"
+                    class="debt-tab active"
+                    data-tab="active">
+
+                Đang còn nợ
+
+            </button>
+
+
+            <button type="button"
+                    class="debt-tab"
+                    data-tab="paid">
+
+                Đã hoàn tất
+
+            </button>
+
+
+            <button type="button"
+                    class="debt-tab"
+                    data-tab="cancelled">
+
+                Đã hủy
+
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             ACTIVE DEBTS
+        ================================================== -->
+
+        <section id="activeDebtsSection"
+                 class="debt-section">
+
+
+            <div th:if="${#lists.isEmpty(activeDebts)}"
+                 class="empty-state">
+
+                <div class="empty-icon">
+                    $
+                </div>
+
+                <h3>
+                    Chưa có khoản nợ đang hoạt động
+                </h3>
+
+                <p>
+                    Bạn có thể thêm khoản vay
+                    hoặc khoản cho người khác vay.
+                </p>
+
+                <a th:href="@{/debts/create}"
+                   class="btn-primary">
+
+                    + Thêm khoản nợ
+
+                </a>
+
+            </div>
+
+
+            <div th:unless="${#lists.isEmpty(activeDebts)}"
+                 class="debt-grid">
+
+
+                <div th:each="debt : ${activeDebts}"
+                    class="debt-card"
+                    th:with="
+                        paidAmount=${@debtService.getPaidAmount(debt)},
+                        remainingAmount=${@debtService.getRemainingAmount(debt)},
+                        overdue=${@debtService.isOverdue(debt)}
+                    ">
+
+
+                    <!-- CARD HEADER -->
+
+                    <div class="debt-card-header">
+
+                        <div>
+
+                            <span class="debt-direction-badge"
+                                  th:classappend="${debt.direction == 'BORROWED'
+                                      ? ' borrowed'
+                                      : ' lent'}">
+
+                                <span th:if="${debt.direction == 'BORROWED'}">
+                                    Mình nợ
+                                </span>
+
+                                <span th:if="${debt.direction == 'LENT'}">
+                                    Người khác nợ mình
+                                </span>
+
+                            </span>
+
+
+                            <h3 th:text="${debt.personName}">
+                                Nguyễn Văn A
+                            </h3>
+
+                        </div>
+
+
+                        <span th:if="${overdue}"
+                              class="debt-status-badge overdue">
+
+                            Quá hạn
+
+                        </span>
+
+
+                        <span th:unless="${overdue}"
+                              class="debt-status-badge active">
+
+                            Đang nợ
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- AMOUNT -->
+
+                    <div class="debt-main-amount">
+
+                        <span class="amount-label">
+                            Nợ ban đầu
+                        </span>
+
+                        <strong th:text="${#numbers.formatDecimal(
+                            debt.originalAmount,
+                            0,
+                            'COMMA',
+                            0,
+                            'POINT'
+                        ) + ' ₫'}">
+
+                            10.000.000 ₫
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- PROGRESS -->
+
+                    <div class="debt-progress-info">
+
+                        <div>
+
+                            <span>
+                                Đã thanh toán
+                            </span>
+
+                            <strong th:text="${#numbers.formatDecimal(
+                                paidAmount,
+                                0,
+                                'COMMA',
+                                0,
+                                'POINT'
+                            ) + ' ₫'}">
+
+                                3.000.000 ₫
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Còn lại
+                            </span>
+
+                            <strong th:text="${#numbers.formatDecimal(
+                                remainingAmount,
+                                0,
+                                'COMMA',
+                                0,
+                                'POINT'
+                            ) + ' ₫'}">
+
+                                7.000.000 ₫
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="debt-progress">
+
+                        <div class="debt-progress-bar">
+
+                           <div class="debt-progress-fill"
+                                th:style="|width: ${@debtService.getProgressPercent(debt)}%;|">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- INFORMATION -->
+
+                    <div class="debt-info">
+
+
+                        <div class="debt-info-row">
+
+                            <span>
+                                Ngày bắt đầu
+                            </span>
+
+                            <strong th:text="${#temporals.format(
+                                debt.startDate,
+                                'dd/MM/yyyy'
+                            )}">
+
+                                04/10/2026
+
+                            </strong>
+
+                        </div>
+
+
+                        <div class="debt-info-row">
+
+                            <span>
+                                Hạn trả
+                            </span>
+
+                            <strong th:if="${debt.deadline != null}"
+                                    th:text="${#temporals.format(
+                                        debt.deadline,
+                                        'dd/MM/yyyy'
+                                    )}">
+
+                                04/12/2026
+
+                            </strong>
+
+                            <strong th:if="${debt.deadline == null}">
+                                Không có
+                            </strong>
+
+                        </div>
+
+
+                        <div class="debt-info-row">
+
+                            <span>
+                                Ví
+                            </span>
+
+                            <strong th:text="${debt.wallet.name}">
+                                MB Bank
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACTIONS -->
+
+                    <div class="debt-card-actions">
+
+                        <a th:href="@{'/debts/' + ${debt.id}}"
+                           class="btn-secondary">
+
+                            Chi tiết
+
+                        </a>
+
+
+                        <a th:href="@{'/debts/' + ${debt.id} + '/payment'}"
+                           class="btn-primary">
+
+                            <span th:if="${debt.direction == 'BORROWED'}">
+                                Trả nợ
+                            </span>
+
+                            <span th:if="${debt.direction == 'LENT'}">
+                                Nhận tiền
+                            </span>
+
+                        </a>
+
+
+                        <a th:href="@{'/debts/edit/' + ${debt.id}}"
+                           class="btn-icon">
+
+                            Sửa
+
+                        </a>
+
+
+                        <form th:action="@{'/debts/' + ${debt.id} + '/cancel'}"
+                              method="post"
+                              style="display: inline;"
+                              onsubmit="return confirm('Bạn có chắc muốn hủy khoản nợ này không?');">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <button type="submit"
+                                    class="btn-danger">
+
+                                Hủy
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             PAID DEBTS
+        ================================================== -->
+
+        <section id="paidDebtsSection"
+                 class="debt-section"
+                 style="display: none;">
+
+
+            <div th:if="${#lists.isEmpty(paidDebts)}"
+                 class="empty-state">
+
+                <div class="empty-icon">
+                    ✓
+                </div>
+
+                <h3>
+                    Chưa có khoản nợ hoàn tất
+                </h3>
+
+                <p>
+                    Những khoản đã thanh toán đủ
+                    sẽ xuất hiện ở đây.
+                </p>
+
+            </div>
+
+
+            <div th:unless="${#lists.isEmpty(paidDebts)}"
+                 class="debt-grid">
+
+
+                <div th:each="debt : ${paidDebts}"
+                     class="debt-card completed-card"
+                     th:with="
+                        paidAmount=${@debtService.getPaidAmount(debt)}
+                     ">
+
+
+                    <div class="debt-card-header">
+
+                        <div>
+
+                            <span class="debt-direction-badge"
+                                  th:classappend="${debt.direction == 'BORROWED'
+                                      ? ' borrowed'
+                                      : ' lent'}">
+
+                                <span th:if="${debt.direction == 'BORROWED'}">
+                                    Mình nợ
+                                </span>
+
+                                <span th:if="${debt.direction == 'LENT'}">
+                                    Người khác nợ mình
+                                </span>
+
+                            </span>
+
+
+                            <h3 th:text="${debt.personName}">
+                                Nguyễn Văn A
+                            </h3>
+
+                        </div>
+
+
+                        <span class="debt-status-badge paid">
+                            Đã hoàn tất
+                        </span>
+
+                    </div>
+
+
+                    <div class="debt-main-amount">
+
+                        <span class="amount-label">
+                            Số tiền ban đầu
+                        </span>
+
+                        <strong th:text="${#numbers.formatDecimal(
+                            debt.originalAmount,
+                            0,
+                            'COMMA',
+                            0,
+                            'POINT'
+                        ) + ' ₫'}">
+
+                            10.000.000 ₫
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="debt-progress-info">
+
+                        <div>
+
+                            <span>
+                                Đã thanh toán
+                            </span>
+
+                            <strong th:text="${#numbers.formatDecimal(
+                                paidAmount,
+                                0,
+                                'COMMA',
+                                0,
+                                'POINT'
+                            ) + ' ₫'}">
+
+                                10.000.000 ₫
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Trạng thái
+                            </span>
+
+                            <strong>
+                                Đã đủ
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="debt-info">
+
+
+                        <div class="debt-info-row">
+
+                            <span>
+                                Ngày bắt đầu
+                            </span>
+
+                            <strong th:text="${#temporals.format(
+                                debt.startDate,
+                                'dd/MM/yyyy'
+                            )}">
+
+                                04/10/2026
+
+                            </strong>
+
+                        </div>
+
+
+                        <div class="debt-info-row">
+
+                            <span>
+                                Hoàn tất
+                            </span>
+
+                            <strong th:if="${debt.completedAt != null}"
+                                    th:text="${#temporals.format(
+                                        debt.completedAt,
+                                        'dd/MM/yyyy HH:mm'
+                                    )}">
+
+                                20/10/2026 15:30
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="debt-card-actions">
+
+                        <a th:href="@{'/debts/' + ${debt.id}}"
+                           class="btn-secondary">
+
+                            Xem chi tiết
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             CANCELLED DEBTS
+        ================================================== -->
+
+        <section id="cancelledDebtsSection"
+                 class="debt-section"
+                 style="display: none;">
+
+
+            <div th:if="${#lists.isEmpty(cancelledDebts)}"
+                 class="empty-state">
+
+                <div class="empty-icon">
+                    ×
+                </div>
+
+                <h3>
+                    Chưa có khoản nợ bị hủy
+                </h3>
+
+            </div>
+
+
+            <div th:unless="${#lists.isEmpty(cancelledDebts)}"
+                 class="debt-grid">
+
+
+                <div th:each="debt : ${cancelledDebts}"
+                     class="debt-card cancelled-card">
+
+
+                    <div class="debt-card-header">
+
+                        <div>
+
+                            <span class="debt-direction-badge"
+                                  th:classappend="${debt.direction == 'BORROWED'
+                                      ? ' borrowed'
+                                      : ' lent'}">
+
+                                <span th:if="${debt.direction == 'BORROWED'}">
+                                    Mình nợ
+                                </span>
+
+                                <span th:if="${debt.direction == 'LENT'}">
+                                    Người khác nợ mình
+                                </span>
+
+                            </span>
+
+
+                            <h3 th:text="${debt.personName}">
+                                Nguyễn Văn A
+                            </h3>
+
+                        </div>
+
+
+                        <span class="debt-status-badge cancelled">
+                            Đã hủy
+                        </span>
+
+                    </div>
+
+
+                    <div class="debt-main-amount">
+
+                        <span class="amount-label">
+                            Số tiền ban đầu
+                        </span>
+
+                        <strong th:text="${#numbers.formatDecimal(
+                            debt.originalAmount,
+                            0,
+                            'COMMA',
+                            0,
+                            'POINT'
+                        ) + ' ₫'}">
+
+                            10.000.000 ₫
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="debt-info">
+
+                        <div class="debt-info-row">
+
+                            <span>
+                                Ngày bắt đầu
+                            </span>
+
+                            <strong th:text="${#temporals.format(
+                                debt.startDate,
+                                'dd/MM/yyyy'
+                            )}">
+
+                                04/10/2026
+
+                            </strong>
+
+                        </div>
+
+
+                        <div class="debt-info-row">
+
+                            <span>
+                                Mô tả
+                            </span>
+
+                            <strong th:text="${debt.description != null
+                                ? debt.description
+                                : 'Không có'}">
+
+                                Không có
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="debt-card-actions">
+
+                        <a th:href="@{'/debts/' + ${debt.id}}"
+                           class="btn-secondary">
+
+                            Xem chi tiết
+
+                        </a>
+
+                         <!-- XÓA VĨNH VIỄN KHOẢN NỢ ĐÃ HỦY -->
+                        <form th:action="@{/debts/{id}/delete(id=${debt.id})}"
+                            method="post"
+                            onsubmit="return confirm(
+                                'Bạn có chắc muốn xóa vĩnh viễn khoản nợ này? Toàn bộ lịch sử thanh toán sẽ bị xóa và không thể khôi phục.'
+                            );">
+
+                            <input type="hidden"
+                                th:name="${_csrf.parameterName}"
+                                th:value="${_csrf.token}">
+
+                            <button type="submit"
+                                    class="btn-danger">
+                                🗑 Xóa
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+<!-- =========================================================
+     DEBT FORM MODAL
+========================================================== -->
+
+<div th:replace="~{fragments/debt_modal :: debtFormModal}">
+</div>
+
+
+<!-- =========================================================
+     TAB JS
+========================================================== -->
+
+<script th:src="@{/js/debt.js}"></script>
+<script th:src="@{/js/money_format.js}"></script>
+
+
+</body>
+</html>

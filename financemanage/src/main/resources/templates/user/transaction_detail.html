@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Chi tiết giao dịch - FinanceManage</title>
+
+    <link rel="stylesheet" th:href="@{/css/transaction_detail_style.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar_style.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="detail-page">
+
+    <header class="page-header">
+        <div>
+            <h1>Chi tiết giao dịch</h1>
+            <p>Xem thông tin chi tiết khoản thu nhập hoặc chi tiêu.</p>
+        </div>
+
+        <a th:href="@{/transactions}" class="btn-back">
+            ← Quay lại
+        </a>
+    </header>
+
+    <main class="detail-content">
+
+        <!-- THÔNG TIN CHÍNH -->
+        <section class="detail-card">
+
+            <div class="transaction-overview">
+
+                <div class="overview-icon"
+                     th:style="${transaction.category.color != null
+                         and !transaction.category.color.isEmpty()
+                         ? 'background-color:' + transaction.category.color
+                         : 'background-color:#f1f5f9'}">
+
+                    <span th:if="${transaction.category.iconUrl == null
+                                  or transaction.category.iconUrl.isEmpty()}">
+                        🏷️
+                    </span>
+
+                    <img th:if="${transaction.category.iconUrl != null
+                                 and !transaction.category.iconUrl.isEmpty()}"
+                         th:src="${transaction.category.iconUrl}"
+                         alt="Danh mục">
+                </div>
+
+                <div class="overview-info">
+                    <h2 th:text="${transaction.category.name}">
+                        Ăn uống
+                    </h2>
+
+                    <span class="transaction-date"
+                          th:text="${#temporals.format(
+                              transaction.transactionDate,
+                              'dd/MM/yyyy'
+                          )}">
+                        01/10/2026
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="amount-section">
+
+                <span class="amount-label">Số tiền giao dịch</span>
+
+                <h1 th:if="${transaction.type == 'EXPENSE'}"
+                    class="amount expense-amount"
+                    th:text="${'-' + #numbers.formatDecimal(
+                        transaction.amount, 0, 'COMMA', 0, 'POINT'
+                    ) + ' ₫'}">
+                    -100.000 ₫
+                </h1>
+
+                <h1 th:if="${transaction.type == 'INCOME'}"
+                    class="amount income-amount"
+                    th:text="${'+' + #numbers.formatDecimal(
+                        transaction.amount, 0, 'COMMA', 0, 'POINT'
+                    ) + ' ₫'}">
+                    +10.000.000 ₫
+                </h1>
+
+            </div>
+
+            <div class="detail-divider"></div>
+
+            <!-- THÔNG TIN GIAO DỊCH -->
+            <h3 class="section-title">Thông tin giao dịch</h3>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span class="detail-label">Mã giao dịch</span>
+                    <strong th:text="${'#' + transaction.id}">#1</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Loại giao dịch</span>
+
+                    <span th:if="${transaction.transactionSubtype == 'REFUND'}"
+                          class="type-badge income">
+                        ↩ Hoàn tiền
+                    </span>
+
+                    <span th:if="${transaction.transactionSubtype != 'REFUND'
+                                  and transaction.type == 'EXPENSE'}"
+                          class="type-badge expense">
+                        Chi tiêu
+                    </span>
+
+                    <span th:if="${transaction.transactionSubtype != 'REFUND'
+                                  and transaction.type == 'INCOME'}"
+                          class="type-badge income">
+                        Thu nhập
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Danh mục</span>
+                    <strong th:text="${transaction.category.name}">
+                        Ăn uống
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Ví giao dịch</span>
+                    <strong th:text="${transaction.wallet.name}">
+                        Tiền mặt
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Ngày giao dịch</span>
+                    <strong th:text="${#temporals.format(
+                        transaction.transactionDate,
+                        'dd/MM/yyyy'
+                    )}">
+                        01/10/2026
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Phân loại</span>
+
+                    <strong th:text="${transaction.transactionSubtype == 'REFUND'
+                        ? 'Giao dịch hoàn tiền'
+                        : 'Giao dịch bình thường'}">
+                        Giao dịch bình thường
+                    </strong>
+                </div>
+
+            </div>
+
+            <!-- MÔ TẢ -->
+            <div class="description-section">
+                <span class="detail-label">Mô tả</span>
+
+                <p th:if="${transaction.description != null
+                           and !transaction.description.isEmpty()}"
+                   th:text="${transaction.description}">
+                    Mô tả giao dịch
+                </p>
+
+                <p th:unless="${transaction.description != null
+                               and !transaction.description.isEmpty()}"
+                   class="empty-description">
+                    Không có mô tả cho giao dịch này.
+                </p>
+            </div>
+
+            <!-- THÔNG TIN HOÀN TIỀN -->
+            <div class="refund-section"
+                 th:if="${transaction.transactionSubtype == 'REFUND'
+                         and transaction.relatedTransaction != null}">
+
+                <h3 class="section-title">Thông tin khoản chi được hoàn</h3>
+
+                <div class="refund-info">
+
+                    <div class="detail-item">
+                        <span class="detail-label">Mã khoản chi gốc</span>
+                        <strong th:text="${'#' + transaction.relatedTransaction.id}">
+                            #2
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Danh mục khoản chi</span>
+                        <strong th:text="${transaction.relatedTransaction.category.name}">
+                            Mua sắm
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Số tiền khoản chi gốc</span>
+                        <strong th:text="${#numbers.formatDecimal(
+                            transaction.relatedTransaction.amount,
+                            0, 'COMMA', 0, 'POINT'
+                        ) + ' ₫'}">
+                            500.000 ₫
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Ngày khoản chi gốc</span>
+                        <strong th:text="${#temporals.format(
+                            transaction.relatedTransaction.transactionDate,
+                            'dd/MM/yyyy'
+                        )}">
+                            01/10/2026
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ACTION -->
+            <div class="detail-actions">
+
+                <a th:href="@{/transactions}"
+                   class="btn-back-bottom">
+                    ← Danh sách giao dịch
+                </a>
+
+                <a th:href="@{/transactions/edit/{id}(id=${transaction.id})}"
+                   class="btn-edit">
+                    ✎ Chỉnh sửa giao dịch
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

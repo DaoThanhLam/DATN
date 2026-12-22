@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="announcementFormModal">
+
+    <!-- MODAL THÊM / SỬA -->
+    <div class="modal fade"
+         id="announcementModal"
+         tabindex="-1"
+         aria-labelledby="announcementModalTitle"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title fw-bold"
+                            id="announcementModalTitle"
+                            th:text="${formMode == 'edit' ? 'Chỉnh sửa thông báo' : 'Thêm thông báo'}">
+                            Thêm thông báo
+                        </h5>
+
+                        <p class="text-secondary small mb-0"
+                           id="announcementModalDescription">
+                            Tạo thông báo mới gửi đến người dùng
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Đóng"></button>
+                </div>
+
+                <form id="announcementForm"
+                      method="post"
+                      th:action="@{/admin/announcements/create}"
+                      th:object="${announcementRequest}">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <label for="announcementTitle"
+                                   class="form-label fw-semibold">
+                                Tiêu đề thông báo
+                            </label>
+
+                            <input type="text"
+                                   id="announcementTitle"
+                                   th:field="*{title}"
+                                   class="form-control"
+                                   maxlength="255"
+                                   placeholder="Nhập tiêu đề thông báo..."
+                                   required>
+
+                            <small class="text-danger"
+                                   th:if="${#fields.hasErrors('title')}"
+                                   th:errors="*{title}"></small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="announcementType"
+                                   class="form-label fw-semibold">
+                                Loại thông báo
+                            </label>
+
+                            <select id="announcementType"
+                                    th:field="*{type}"
+                                    class="form-select"
+                                    required>
+
+                                <option value="GENERAL">Thông báo chung</option>
+                                <option value="MAINTENANCE">Bảo trì hệ thống</option>
+                                <option value="FEATURE_UPDATE">Cập nhật tính năng</option>
+                                <option value="POLICY">Chính sách</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="announcementMessage"
+                                   class="form-label fw-semibold">
+                                Nội dung thông báo
+                            </label>
+
+                            <textarea id="announcementMessage"
+                                      th:field="*{message}"
+                                      class="form-control"
+                                      rows="5"
+                                      placeholder="Nhập nội dung thông báo..."
+                                      required></textarea>
+
+                            <small class="text-danger"
+                                   th:if="${#fields.hasErrors('message')}"
+                                   th:errors="*{message}"></small>
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">
+                            Hủy
+                        </button>
+
+                        <button type="submit"
+                                id="saveAnnouncementButton"
+                                class="btn btn-primary"
+                                th:text="${formMode == 'edit' ? 'Lưu thay đổi' : 'Tạo thông báo'}">
+                            Tạo thông báo
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XÓA -->
+    <div class="modal fade"
+         id="deleteAnnouncementModal"
+         tabindex="-1"
+         aria-labelledby="deleteAnnouncementModalTitle"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"
+                        id="deleteAnnouncementModalTitle">
+                        Xóa thông báo
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Đóng"></button>
+                </div>
+
+                <form id="deleteAnnouncementForm" method="post">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <div class="modal-body">
+                        <p class="mb-0 text-secondary">
+                            Bạn có chắc chắn muốn xóa thông báo này không?
+                            Sau khi xóa, thông báo sẽ không còn hiển thị với người dùng.
+                        </p>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">
+                            Hủy
+                        </button>
+
+                        <button type="submit" class="btn btn-danger">
+                            Xóa thông báo
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+</th:block>
+
+</body>
+</html>

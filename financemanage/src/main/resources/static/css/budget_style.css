@@ -1,0 +1,1013 @@
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+    color: #1e293b;
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.budget-page {
+    min-height: 100vh;
+
+    margin-left: 288px;
+    width: calc(100% - 288px);
+
+    padding: 32px 40px;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+    margin-bottom: 34px;
+}
+
+.header-left h1 {
+    font-size: 28px;
+    line-height: 1.3;
+
+    color: #172554;
+    margin-bottom: 7px;
+}
+
+.header-left p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   PRIMARY BUTTON
+========================================================= */
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 11px 18px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: #6366f1;
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    background: #4f46e5;
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+.section-header {
+    margin-bottom: 18px;
+}
+
+.section-header h2 {
+    margin-bottom: 4px;
+
+    font-size: 20px;
+    color: #172554;
+}
+
+.budget-count {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   BUDGET GRID
+========================================================= */
+
+.budget-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 20px;
+
+    align-items: stretch;
+}
+
+
+/* =========================================================
+   BUDGET CARD
+========================================================= */
+
+.budget-card {
+    position: relative;
+
+    min-width: 0;
+
+    padding: 20px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+
+    box-shadow:
+        0 2px 8px rgba(15, 23, 42, 0.03);
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.budget-card:hover {
+    transform: translateY(-3px);
+
+    border-color: #d8dcff;
+
+    box-shadow:
+        0 12px 30px rgba(15, 23, 42, 0.08);
+}
+.budget-card:focus-visible {
+    outline: 3px solid #a5b4fc;
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   CARD TOP
+========================================================= */
+
+.budget-card-top {
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+}
+
+
+/* =========================================================
+   CATEGORY
+========================================================= */
+
+.budget-category {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.category-icon {
+    width: 48px;
+    height: 48px;
+
+    min-width: 48px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    overflow: hidden;
+
+    font-size: 21px;
+}
+
+.category-icon img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+}
+
+.budget-category > div:last-child {
+    min-width: 0;
+}
+
+.budget-category h3 {
+    margin-bottom: 5px;
+
+    color: #0f172a;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.budget-date {
+    display: block;
+
+    color: #94a3b8;
+
+    font-size: 12px;
+    line-height: 1.4;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.budget-actions {
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    flex-shrink: 0;
+}
+
+.budget-actions form {
+    margin: 0;
+}
+
+.budget-action {
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+    transition: 0.2s ease;
+}
+
+.budget-action.edit {
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.budget-action.edit:hover {
+    background: #e0e7ff;
+}
+
+.budget-action.delete {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.budget-action.delete:hover {
+    background: #fee2e2;
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.budget-status {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+}
+
+.status-badge {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-badge.safe {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.status-badge.warning {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.status-badge.danger {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.status-badge.over {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.percentage {
+    color: #475569;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   PROGRESS
+========================================================= */
+
+.progress-container {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 9px;
+
+    overflow: hidden;
+
+    border-radius: 999px;
+
+    background: #eef2f7;
+}
+
+.progress-fill {
+    height: 100%;
+
+    border-radius: inherit;
+
+    transition: width 0.3s ease;
+}
+
+.progress-fill.safe {
+    background: #10b981;
+}
+
+.progress-fill.warning {
+    background: #f59e0b;
+}
+
+.progress-fill.danger {
+    background: #f97316;
+}
+
+.progress-fill.over {
+    background: #ef4444;
+}
+
+
+/* =========================================================
+   MONEY INFO
+========================================================= */
+
+.budget-money {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 15px;
+
+    margin-bottom: 16px;
+}
+
+.money-item {
+    min-width: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    padding: 12px;
+
+    background: #f8fafc;
+
+    border-radius: 10px;
+}
+
+.money-label {
+    color: #94a3b8;
+
+    font-size: 11px;
+
+    font-weight: 500;
+}
+
+.money-item strong {
+    color: #334155;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.money-item strong.spent {
+    color: #dc2626;
+}
+
+
+/* =========================================================
+   REMAINING
+========================================================= */
+
+.remaining-box {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 12px 14px;
+
+    background: #f0fdf4;
+
+    border: 1px solid #dcfce7;
+
+    border-radius: 10px;
+
+    color: #64748b;
+
+    font-size: 12px;
+}
+
+.remaining-box strong {
+    color: #059669;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.remaining-box.negative {
+    background: #fef2f2;
+
+    border-color: #fee2e2;
+}
+
+.remaining-box.negative strong {
+    color: #dc2626;
+}
+
+
+/* =========================================================
+   ADD CARD
+========================================================= */
+
+.add-budget-card {
+    min-height: 300px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    border: 2px dashed #dbe2ea;
+
+    border-radius: 16px;
+
+    background: rgba(255, 255, 255, 0.65);
+
+    text-align: center;
+
+    text-decoration: none;
+
+    color: inherit;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.add-budget-card:hover {
+    border-color: #a5b4fc;
+
+    background: #ffffff;
+
+    transform: translateY(-3px);
+}
+
+.add-budget-icon {
+    width: 54px;
+    height: 54px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 15px;
+
+    border-radius: 14px;
+
+    background: #eef2ff;
+
+    color: #6366f1;
+
+    font-size: 28px;
+    font-weight: 300;
+}
+
+.add-budget-card h3 {
+    margin-bottom: 6px;
+
+    color: #334155;
+
+    font-size: 15px;
+}
+
+.add-budget-card p {
+    color: #94a3b8;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.budget-empty {
+    min-height: 300px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 16px;
+
+    text-align: center;
+}
+
+.empty-icon {
+    margin-bottom: 15px;
+
+    font-size: 45px;
+}
+
+.budget-empty h3 {
+    margin-bottom: 7px;
+
+    color: #334155;
+
+    font-size: 17px;
+}
+
+.budget-empty p {
+    margin-bottom: 20px;
+
+    color: #94a3b8;
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.budget-modal-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 23, 42, 0.48);
+
+    z-index: 99999;
+}
+
+
+.budget-modal-overlay.show {
+    display: flex;
+}
+
+
+.budget-modal {
+    width: 100%;
+    max-width: 500px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: 24px;
+
+    background: #ffffff;
+
+    border-radius: 16px;
+
+    box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.18);
+}
+
+
+.budget-modal-header {
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 24px;
+}
+
+
+.budget-modal-header h2 {
+    margin: 0 0 6px;
+
+    font-size: 20px;
+
+    color: #172554;
+}
+
+
+.budget-modal-header p {
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 13px;
+}
+
+
+.modal-close {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    color: #64748b;
+
+    text-decoration: none;
+
+    font-size: 24px;
+
+    line-height: 1;
+}
+
+
+.modal-close:hover {
+    background: #f1f5f9;
+
+    color: #0f172a;
+}
+
+
+/* =========================================================
+   MODAL HEADER
+========================================================= */
+
+.budget-modal-header {
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 24px;
+}
+
+.budget-modal-header h2 {
+    margin-bottom: 6px;
+
+    font-size: 20px;
+}
+
+.budget-modal-header p {
+    color: #64748b;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   CLOSE
+========================================================= */
+
+.modal-close {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background: #f1f5f9;
+
+    color: #475569;
+
+    text-decoration: none;
+
+    font-size: 23px;
+}
+
+.modal-close:hover {
+    background: #e2e8f0;
+}
+
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #334155;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+
+    padding: 11px 12px;
+
+    border: 1px solid #dbe2ea;
+
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    color: #1e293b;
+
+    font-size: 14px;
+
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #6366f1;
+
+    box-shadow:
+        0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+
+/* =========================================================
+   AMOUNT
+========================================================= */
+
+.amount-wrapper {
+    position: relative;
+}
+
+.amount-wrapper input {
+    padding-right: 40px;
+}
+
+.amount-wrapper span {
+    position: absolute;
+
+    top: 50%;
+    right: 13px;
+
+    transform: translateY(-50%);
+
+    color: #64748b;
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   MODAL ACTION
+========================================================= */
+
+.modal-actions {
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    margin-top: 24px;
+}
+
+.btn-cancel {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 11px 17px;
+
+    border: 1px solid #e2e8f0;
+
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    color: #475569;
+
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.btn-cancel:hover {
+    background: #f8fafc;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .budget-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 800px) {
+
+    .budget-page {
+        margin-left: 0;
+        width: 100%;
+
+        padding: 24px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-header .btn-primary {
+        width: 100%;
+    }
+
+    .budget-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 500px) {
+
+    .budget-page {
+        padding: 16px;
+    }
+
+    .budget-money {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-actions .btn-primary,
+    .modal-actions .btn-cancel {
+        width: 100%;
+    }
+}
+.progress-fill {
+    height: 100%;
+    max-width: 100%;
+    border-radius: inherit;
+    transition: width 0.3s ease;
+}
+/* =========================================================
+   MONEY INPUT - Ô NHẬP SỐ TIỀN
+========================================================= */
+
+.money-input {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2px;
+}
+
+.money-input:focus {
+    outline: none;
+}
+
+/* Hiển thị rõ ràng khi nhập tiền */
+.money-input::placeholder {
+    color: #9ca3af;
+    font-weight: 400;
+}
+.budget-error-message {
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    color: #991b1b;
+    background-color: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}

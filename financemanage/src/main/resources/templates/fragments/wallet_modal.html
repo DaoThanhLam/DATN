@@ -1,0 +1,259 @@
+<div th:fragment="walletModal"
+     class="wallet-modal-overlay"
+     id="walletModal"
+     th:classappend="${modalMode == 'create' or modalMode == 'edit'
+        ? ' show'
+        : ''}">
+
+    <div class="wallet-modal">
+
+        <!-- ================= HEADER ================= -->
+
+        <div class="wallet-modal-header">
+
+            <h2 th:text="${modalMode == 'edit'
+                    ? 'Chỉnh sửa ví'
+                    : 'Thêm ví mới'}">
+
+                Thêm ví mới
+
+            </h2>
+
+
+            <a th:href="@{/}"
+               class="modal-close">
+
+                ×
+
+            </a>
+
+        </div>
+
+
+        <!-- ================= FORM ================= -->
+
+        <form method="post"
+              th:action="${modalMode == 'edit'
+                    ? '/wallets/edit/' + wallet.id
+                    : '/wallets/create'}">
+
+
+            <!-- CSRF -->
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+
+            <!-- ================= TÊN ================= -->
+
+            <div class="form-group">
+
+                <label for="walletName">
+                    Tên ví
+                </label>
+
+                <input type="text"
+                       id="walletName"
+                       name="name"
+                       maxlength="100"
+                       placeholder="Ví tiền mặt"
+                       th:value="${wallet != null
+                            ? wallet.name
+                            : ''}"
+                       required>
+
+            </div>
+
+
+            <!-- ================= LOẠI ================= -->
+
+            <div class="form-group">
+
+                <label for="walletType">
+                    Loại ví
+                </label>
+
+                <select id="walletType"
+                        name="type"
+                        required>
+
+                    <option value="">
+                        -- Chọn loại ví --
+                    </option>
+
+
+                    <option value="CASH"
+                            th:selected="${wallet != null
+                                and wallet.type == 'CASH'}">
+
+                        Tiền mặt
+
+                    </option>
+
+
+                    <option value="BANK"
+                            th:selected="${wallet != null
+                                and wallet.type == 'BANK'}">
+
+                        Ngân hàng
+
+                    </option>
+
+
+                    <option value="E_WALLET"
+                            th:selected="${wallet != null
+                                and wallet.type == 'E_WALLET'}">
+
+                        Ví điện tử
+
+                    </option>
+
+
+                    <option value="OTHER"
+                            th:selected="${wallet != null
+                                and wallet.type == 'OTHER'}">
+
+                        Khác
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- ================= SỐ DƯ ================= -->
+
+            <div class="form-group">
+
+                <label for="walletBalance">
+                    Số dư
+                </label>
+
+               
+                <input type="text"
+                    id="walletBalanceDisplay"
+                    class="money-input"
+                    inputmode="decimal"
+                    placeholder="Nhập số tiền"
+                    th:value="${wallet != null
+                            and wallet.balance != null
+                            ? wallet.balance
+                            : 0}"
+                    required>
+
+                <input type="hidden"
+                    id="walletBalance"
+                    name="balance"
+                    th:value="${wallet != null
+                            and wallet.balance != null
+                            ? wallet.balance
+                            : 0}">
+
+
+            </div>
+
+
+            <!-- ================= MÔ TẢ ================= -->
+
+            <div class="form-group">
+
+                <label for="walletDescription">
+                    Mô tả
+                </label>
+
+                <textarea id="walletDescription"
+                          name="description"
+                          rows="3"
+                          maxlength="255"
+                          placeholder="Mô tả về ví..."
+                          th:text="${wallet != null
+                            ? wallet.description
+                            : ''}">
+                </textarea>
+
+            </div>
+
+       
+    <!-- ================= VÍ CHÍNH ================= -->
+
+    <div class="form-group"
+        th:if="${modalMode == 'create' or modalMode == 'edit'}">
+
+        <label class="wallet-primary-option">
+
+            <input type="checkbox"
+                name="isPrimary"
+                value="true"
+                th:checked="${wallet != null and wallet.isPrimary}"
+                th:disabled="${(modalMode == 'create' and hasPrimaryWallet)
+                        or (modalMode == 'edit' and hasOtherPrimaryWallet)}">
+
+            <span>Đặt làm ví chính</span>
+
+        </label>
+
+        <!-- Khi tạo ví và đã có ví chính -->
+        <small class="wallet-primary-hint"
+            th:if="${modalMode == 'create' and hasPrimaryWallet}">
+            Mỗi người dùng chỉ được có một ví chính. Bạn đã có ví chính.
+        </small>
+
+        <!-- Khi tạo ví và chưa có ví chính -->
+        <small class="wallet-primary-hint"
+            th:if="${modalMode == 'create' and !hasPrimaryWallet}">
+            Bạn có thể chọn ví này làm ví chính.
+        </small>
+
+        <!-- Khi sửa ví chính hiện tại -->
+        <small class="wallet-primary-hint"
+            th:if="${modalMode == 'edit' and wallet.isPrimary}">
+            Đây là ví chính hiện tại. Bỏ chọn nếu bạn không muốn sử dụng ví này làm ví chính.
+        </small>
+
+        <!-- Khi sửa ví thường nhưng đã có ví chính khác -->
+        <small class="wallet-primary-hint"
+            th:if="${modalMode == 'edit' and !wallet.isPrimary and hasOtherPrimaryWallet}">
+            Bạn đã có ví chính khác. Mỗi người dùng chỉ được có một ví chính.
+        </small>
+
+        <!-- Khi sửa ví thường và chưa có ví chính -->
+        <small class="wallet-primary-hint"
+            th:if="${modalMode == 'edit' and !wallet.isPrimary and !hasOtherPrimaryWallet}">
+            Bạn có thể chọn ví này làm ví chính.
+        </small>
+
+    </div>
+
+
+
+            <!-- ================= BUTTON ================= -->
+
+            <div class="modal-actions">
+
+                <a th:href="@{/}"
+                   class="btn-cancel">
+
+                    Hủy
+
+                </a>
+
+
+                <button type="submit"
+                        class="btn-primary"
+                        th:text="${modalMode == 'edit'
+                            ? 'Lưu thay đổi'
+                            : 'Thêm ví'}">
+
+                    Thêm ví
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

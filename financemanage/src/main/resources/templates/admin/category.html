@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý danh mục - FinanceManage</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/admin_category.css}">
+</head>
+
+<body>
+
+<div class="admin-container">
+    <div th:replace="~{fragments/admin_navbar :: adminSidebar}"></div>
+    <!-- ================= MAIN ================= -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="page-header">
+
+            <div>
+                <h1>Quản lý danh mục</h1>
+
+                <p>
+                    Quản lý các danh mục thu nhập và chi tiêu
+                    trong hệ thống.
+                </p>
+            </div>
+
+            <a th:href="@{/admin/categories/create}"
+            class="btn-primary">
+
+                <span>＋</span>
+                Thêm danh mục
+
+            </a>
+
+        </header>
+
+        <!-- ================= FILTER ================= -->
+        <section class="filter-section">
+
+            <div class="search-box">
+
+                <span class="search-icon">🔍</span>
+
+                <input type="text"
+                       id="searchInput"
+                       placeholder="Tìm kiếm danh mục..."
+                       onkeyup="filterCategories()">
+
+            </div>
+
+
+            <select id="typeFilter"
+                    onchange="filterCategories()">
+
+                <option value="">Tất cả loại</option>
+
+                <option value="EXPENSE">
+                    Chi tiêu
+                </option>
+
+                <option value="INCOME">
+                    Thu nhập
+                </option>
+
+            </select>
+
+
+            <select id="statusFilter"
+                    onchange="filterCategories()">
+
+                <option value="">Tất cả trạng thái</option>
+
+                <option value="ACTIVE">
+                    Đang hoạt động
+                </option>
+
+                <option value="INACTIVE">
+                    Đã tắt
+                </option>
+
+            </select>
+
+        </section>
+
+        <!-- ================= TABLE ================= -->
+        <section class="category-card">
+
+            <div class="table-header">
+
+                <div>
+                    <h2>Danh sách danh mục</h2>
+
+                    <span class="category-count">
+                        <span th:text="${categories.size()}">
+                            0
+                        </span>
+                        danh mục
+                    </span>
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table id="categoryTable">
+
+                    <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Danh mục</th>
+                        <th>Loại</th>
+                        <th>Màu</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    <tr th:each="category : ${categories}"
+                        class="category-row"
+
+                        th:data-name="${category.name}"
+                        th:data-type="${category.type}"
+                        th:data-status="${category.status}">
+
+                        <!-- ID -->
+                        <td>
+                            <span class="category-id"
+                                  th:text="'#' + ${category.id}">
+                                #1
+                            </span>
+                        </td>
+
+
+                        <!-- NAME -->
+                        <td>
+
+                            <div class="category-info">
+
+                                <div class="category-icon"
+                                    th:style="${category.color != null and !category.color.isEmpty()
+                                    ? 'background-color:' + category.color
+                                    : 'background-color:#f1f5f9'}">
+
+                                    <span th:if="${category.iconUrl == null or category.iconUrl.isEmpty()}">
+                                        🏷️
+                                    </span>
+
+                                    <img th:if="${category.iconUrl != null and !category.iconUrl.isEmpty()}"
+                                         th:src="${category.iconUrl}"
+                                         alt="icon">
+
+                                </div>
+
+
+                                <div>
+
+                                    <div class="category-name"
+                                         th:text="${category.name}">
+                                        Ăn uống
+                                    </div>
+
+                                    <div class="category-description">
+                                        Danh mục hệ thống
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- TYPE -->
+                        <td>
+
+                            <span th:if="${category.type == 'EXPENSE'}"
+                                  class="type-badge expense">
+                                Chi tiêu
+                            </span>
+
+                            <span th:if="${category.type == 'INCOME'}"
+                                  class="type-badge income">
+                                Thu nhập
+                            </span>
+
+                        </td>
+
+
+                        <!-- COLOR -->
+                        <td>
+
+                           <div class="color-preview"
+                            th:if="${category.color != null and !category.color.isEmpty()}"
+                            th:style="'background-color:' + category.color">
+
+                                <span th:text="${category.color}">
+                                    #FF0000
+                                </span>
+
+                            </div>
+
+                            <span th:unless="${category.color != null and !category.color.isEmpty()}"
+                                  class="no-color">
+                                Không có
+                            </span>
+
+                        </td>
+
+
+                        <!-- STATUS -->
+                        <td>
+
+                            <span th:if="${category.status == 'ACTIVE'}"
+                                  class="status-badge active">
+
+                                <span class="status-dot"></span>
+                                Đang hoạt động
+
+                            </span>
+
+
+                            <span th:if="${category.status == 'INACTIVE'}"
+                                  class="status-badge inactive">
+
+                                <span class="status-dot"></span>
+                                Đã tắt
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- ACTION -->
+                        <td>
+
+                            <div class="action-buttons">
+
+                                <!-- EDIT -->
+                               <a th:href="@{/admin/categories/edit/{id}(id=${category.id})}"
+                                class="edit-category-button">
+
+                                    ✎ Sửa
+
+                                </a>
+
+
+                                <!-- STATUS -->
+                                <form th:action="@{'/admin/categories/status/' + ${category.id}}"
+                                      method="post">
+
+                                      <input type="hidden"
+                                        th:name="${_csrf.parameterName}"
+                                        th:value="${_csrf.token}">
+
+                                    <button type="submit"
+                                            class="action-button status"
+
+                                            th:classappend="${category.status == 'ACTIVE'}
+                                                ? ' deactivate'
+                                                : ' activate'"
+
+                                            th:text="${category.status == 'ACTIVE'}
+                                                ? 'Tắt'
+                                                : 'Kích hoạt'">
+
+                                        Tắt
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    <!-- EMPTY -->
+                    <tr id="emptyRow"
+                        th:if="${categories.isEmpty()}">
+
+                        <td colspan="6"
+                            class="empty-state">
+
+                            <div class="empty-icon">
+                                🏷️
+                            </div>
+
+                            <h3>
+                                Chưa có danh mục
+                            </h3>
+
+                            <p>
+                                Hãy thêm danh mục đầu tiên.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<div th:replace="~{fragments/category_modal :: categoryModal}">
+</div>
+
+<script th:src="@{/js/admin_category.js}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập</title>
+    <link rel="stylesheet" th:href="@{/css/auth_style.css}">
+</head>
+
+<body>
+
+<div class="auth-page">
+
+    <div class="auth-container">
+
+        <div class="auth-logo">
+            <div class="auth-logo-icon">₫</div>
+
+            <div class="auth-logo-text">
+                <span>Finance</span>Manage
+            </div>
+        </div>
+
+        <div class="auth-card">
+
+            <div class="auth-header">
+                <h1>Đăng nhập</h1>
+                <p>Đăng nhập để quản lý tài chính của bạn</p>
+            </div>
+
+            <!-- Tài khoản bị khóa -->
+            <div th:if="${param.locked}" class="auth-error">
+                Tài khoản của bạn đã bị khóa!
+                Vui lòng liên hệ quản trị viên để được hỗ trợ.
+            </div>
+
+            <!-- Email hoặc mật khẩu không chính xác -->
+            <div th:if="${param.error}" class="auth-error">
+                Email hoặc mật khẩu không chính xác!
+            </div>
+             <!-- SUCCESS -->
+            <div class="auth-success"
+                th:if="${successMessage}"
+                th:text="${successMessage}">
+            </div>
+            <form class="auth-form"
+                  th:action="@{/login}"
+                  method="post">
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+
+                    <input type="email"
+                           id="email"
+                           name="username"
+                           placeholder="Nhập email của bạn"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Nhập mật khẩu"
+                           required>
+                </div>
+
+                <div class="auth-options">
+                    <a th:href="@{/forgot-password}" class="auth-link">
+                        Quên mật khẩu?
+                    </a>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Đăng nhập
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+                Chưa có tài khoản?
+                <a th:href="@{/register}">Đăng ký</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

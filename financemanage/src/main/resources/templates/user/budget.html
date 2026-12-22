@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Ngân sách - FinanceManage</title>
+
+
+    <link rel="stylesheet"
+          th:href="@{/css/budget_style.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/navbar_style.css}">
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+
+<!-- =========================================================
+     PAGE
+========================================================= -->
+
+<div class="budget-page">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="page-header">
+
+        <div class="header-left">
+
+            <h1>
+                Ngân sách
+            </h1>
+
+            <p>
+                Theo dõi và kiểm soát hạn mức chi tiêu của bạn.
+            </p>
+
+        </div>
+
+
+        <!-- THÊM NGÂN SÁCH -->
+
+        <a th:href="@{/budgets/create}"
+           class="btn-primary">
+
+            <span>＋</span>
+
+            Thêm ngân sách
+
+        </a>
+
+    </header>
+
+
+    <!-- =====================================================
+         CONTENT
+    ====================================================== -->
+
+    <main class="budget-content">
+
+
+        <!-- =================================================
+             SECTION HEADER
+        ================================================== -->
+
+        <div class="section-header">
+
+            <div>
+
+                <h2>
+                    Ngân sách của bạn
+                </h2>
+
+                <span class="budget-count">
+
+                    <span th:text="${budgetCards.size()}">
+                        0
+                    </span>
+
+                    ngân sách
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             BUDGET GRID
+        ================================================== -->
+
+        <section class="budget-grid">
+
+
+            <!-- =================================================
+                 BUDGET CARD
+            ================================================== -->
+
+            <div class="budget-card"
+            th:each="budget : ${budgetCards}"
+            th:data-detail-url="@{/budgets/detail/{id}(id=${budget.id})}"
+            role="link"
+            tabindex="0"
+            th:aria-label="'Xem chi tiết ngân sách ' + ${budget.category.name}">
+
+
+                <!-- =================================================
+                     TOP
+                ================================================== -->
+
+                <div class="budget-card-top">
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="budget-category">
+
+
+                        <!-- ICON -->
+
+                        <div class="category-icon"
+
+                             th:style="${budget.category.color != null
+                                 and !budget.category.color.isEmpty()
+                                 ? 'background-color:' + budget.category.color
+                                 : 'background-color:#f1f5f9'}">
+
+
+                            <!-- ICON MẶC ĐỊNH -->
+
+                            <span th:if="${budget.category.iconUrl == null
+                                         or budget.category.iconUrl.isEmpty()}">
+
+                                🏷️
+
+                            </span>
+
+
+                            <!-- ICON UPLOAD -->
+
+                            <img th:if="${budget.category.iconUrl != null
+                                         and !budget.category.iconUrl.isEmpty()}"
+
+                                 th:src="${budget.category.iconUrl}"
+
+                                 alt="Icon danh mục">
+
+                        </div>
+
+
+                        <!-- NAME + DATE -->
+
+                        <div>
+
+                            <h3 th:text="${budget.category.name}">
+
+                                Ăn uống
+
+                            </h3>
+
+
+                            <span class="budget-date">
+
+                                <span th:text="${#temporals.format(
+                                    budget.startDate,
+                                    'dd/MM/yyyy'
+                                )}">
+
+                                    01/10/2026
+
+                                </span>
+
+                                <span>
+                                    -
+                                </span>
+
+                                <span th:text="${#temporals.format(
+                                    budget.endDate,
+                                    'dd/MM/yyyy'
+                                )}">
+
+                                    31/10/2026
+
+                                </span>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         ACTIONS
+                    ================================================== -->
+
+                    <div class="budget-actions">
+
+
+                        <!-- SỬA -->
+
+                        <a th:href="@{/budgets/edit/{id}(id=${budget.id})}"
+                           class="budget-action edit"
+                           title="Chỉnh sửa">
+
+                            ✎
+
+                        </a>
+
+
+                        <!-- XÓA -->
+
+                        <form th:action="@{/budgets/delete/{id}(id=${budget.id})}"
+                              method="post"
+                              onsubmit="return confirmDelete();">
+
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+
+                            <button type="submit"
+                                    class="budget-action delete"
+                                    title="Xóa">
+
+                                🗑
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     STATUS
+                ================================================== -->
+
+                <div class="budget-status">
+
+
+                    <!-- SAFE -->
+
+                    <span th:if="${budget.level == 'SAFE'}"
+                          class="status-badge safe">
+
+                        Trong mức
+
+                    </span>
+
+
+                    <!-- WARNING -->
+
+                    <span th:if="${budget.level == 'WARNING'}"
+                          class="status-badge warning">
+
+                        Sắp đạt hạn mức
+
+                    </span>
+
+
+                    <!-- DANGER -->
+
+                    <span th:if="${budget.level == 'DANGER'}"
+                          class="status-badge danger">
+
+                        Gần vượt hạn mức
+
+                    </span>
+
+
+                    <!-- OVER -->
+
+                    <span th:if="${budget.level == 'OVER'}"
+                          class="status-badge over">
+
+                        Vượt ngân sách
+
+                    </span>
+
+
+                    <!-- PERCENTAGE -->
+
+                    <span class="percentage"
+                          th:text="${budget.percentage + '%'}">
+
+                        62.5%
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     PROGRESS BAR
+                ================================================== -->
+
+                <div class="progress-container">
+
+                    <div class="progress-bar">
+
+                        <div class="progress-fill"
+
+                            th:classappend="${budget.level.toLowerCase()}"
+
+                            th:style="|width: ${budget.percentage}%|">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     MONEY
+                ================================================== -->
+
+                <div class="budget-money">
+
+
+                    <!-- ĐÃ CHI -->
+
+                    <div class="money-item">
+
+                        <span class="money-label">
+                            Đã chi
+                        </span>
+
+
+                        <strong class="spent"
+
+                                th:text="${#numbers.formatDecimal(
+                                    budget.spentAmount,
+                                    0,
+                                    'COMMA',
+                                    0,
+                                    'POINT'
+                                ) + ' ₫'}">
+
+                            1.250.000 ₫
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- HẠN MỨC -->
+
+                    <div class="money-item">
+
+                        <span class="money-label">
+                            Hạn mức
+                        </span>
+
+
+                        <strong
+
+                            th:text="${#numbers.formatDecimal(
+                                budget.budgetAmount,
+                                0,
+                                'COMMA',
+                                0,
+                                'POINT'
+                            ) + ' ₫'}">
+
+                            2.000.000 ₫
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     REMAINING
+                ================================================== -->
+
+                <div class="remaining-box"
+
+                     th:classappend="${budget.remainingAmount.compareTo(
+                         T(java.math.BigDecimal).ZERO
+                     ) < 0
+                         ? ' negative'
+                         : ''}">
+
+
+                    <!-- LABEL -->
+
+                    <span>
+
+                        <span th:if="${budget.remainingAmount.compareTo(
+                            T(java.math.BigDecimal).ZERO
+                        ) >= 0}">
+
+                            Còn lại
+
+                        </span>
+
+
+                        <span th:if="${budget.remainingAmount.compareTo(
+                            T(java.math.BigDecimal).ZERO
+                        ) < 0}">
+
+                            Đã vượt
+
+                        </span>
+
+                    </span>
+
+
+                    <!-- MONEY -->
+
+                    <strong
+
+                        th:text="${#numbers.formatDecimal(
+                            budget.remainingAmount.abs(),
+                            0,
+                            'COMMA',
+                            0,
+                            'POINT'
+                        ) + ' ₫'}">
+
+                        750.000 ₫
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ADD CARD
+            ================================================== -->
+
+          <a th:if="${!budgetCards.isEmpty()}"
+            th:href="@{/budgets/create}"
+            class="add-budget-card">
+
+
+                <div class="add-budget-icon">
+
+                    +
+
+                </div>
+
+
+                <h3>
+
+                    Thêm ngân sách
+
+                </h3>
+
+
+                <p>
+
+                    Tạo hạn mức chi tiêu mới
+
+                </p>
+
+            </a>
+
+        </section>
+
+
+        <!-- =================================================
+             EMPTY
+        ================================================== -->
+
+        <div class="budget-empty"
+             th:if="${budgetCards.isEmpty()}">
+
+
+            <div class="empty-icon">
+
+                💰
+
+            </div>
+
+
+            <h3>
+
+                Chưa có ngân sách
+
+            </h3>
+
+
+            <p>
+
+                Hãy tạo hạn mức chi tiêu đầu tiên của bạn.
+
+            </p>
+
+
+            <a th:href="@{/budgets/create}"
+               class="btn-primary">
+
+                ＋ Thêm ngân sách
+
+            </a>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- =========================================================
+     MODAL
+========================================================= -->
+
+<div th:replace="~{fragments/budget_modal :: budgetModal}">
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+    function confirmDelete() {
+
+        return confirm(
+            "Bạn có chắc chắn muốn xóa ngân sách này không?"
+        );
+
+    }
+    
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".budget-card[data-detail-url]")
+            .forEach(function (card) {
+
+                function goToDetail() {
+                    window.location.href = card.dataset.detailUrl;
+                }
+
+                card.addEventListener("click", function (event) {
+                    // Không chuyển trang khi nhấn Sửa hoặc Xóa
+                    if (event.target.closest("a, button, form")) {
+                        return;
+                    }
+
+                    goToDetail();
+                });
+
+                // Hỗ trợ nhấn Enter hoặc Space khi dùng bàn phím
+                card.addEventListener("keydown", function (event) {
+                    if (event.target !== card) {
+                        return;
+                    }
+
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        goToDetail();
+                    }
+                });
+            });
+    });
+
+</script>
+
+<script th:src="@{/js/money_format.js}"></script>
+</body>
+
+</html>

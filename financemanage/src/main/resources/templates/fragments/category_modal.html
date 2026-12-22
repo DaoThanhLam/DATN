@@ -1,0 +1,243 @@
+<div th:fragment="categoryModal"
+     class="category-modal-overlay"
+     id="categoryModal"
+     th:classappend="${modalMode == 'create'
+        or modalMode == 'edit'
+        ? ' show'
+        : ''}">
+
+    <div class="category-modal">
+        <!-- ================= HEADER ================= -->
+
+        <div class="category-modal-header">
+            <div th:if="${errorMessage}"
+                th:text="${errorMessage}"
+                class="alert alert-danger">
+            </div>
+            <div>
+
+                <h2 th:text="${modalMode == 'edit'
+                        ? 'Chỉnh sửa danh mục'
+                        : 'Thêm danh mục'}">
+
+                    Thêm danh mục
+
+                </h2>
+
+            </div>
+
+
+            <!-- ĐÓNG -->
+
+            <a th:href="@{/admin/categories}"
+               class="modal-close">
+
+                ×
+
+            </a>
+
+        </div>
+
+
+        <!-- ================= FORM ================= -->
+
+        <form method="post"
+              enctype="multipart/form-data"
+              th:action="${modalMode == 'edit'
+                    ? '/admin/categories/edit/' + category.id
+                    : '/admin/categories/create'}">
+
+
+            <!-- CSRF -->
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+
+            <!-- ================= TÊN ================= -->
+
+            <div class="form-group">
+
+                <label for="categoryName">
+
+                    Tên danh mục
+
+                    <span>*</span>
+
+                </label>
+
+                <input type="text"
+                       id="categoryName"
+                       name="name"
+                       placeholder="Ví dụ: Ăn uống"
+                       maxlength="100"
+                       th:value="${category != null
+                            ? category.name
+                            : ''}"
+                       required>
+
+            </div>
+
+
+            <!-- ================= LOẠI ================= -->
+
+            <div class="form-group">
+
+                <label for="categoryType">
+
+                    Loại danh mục
+
+                    <span>*</span>
+
+                </label>
+
+                <select id="categoryType"
+                        name="type"
+                        required>
+
+                    <option value="">
+                        -- Chọn loại --
+                    </option>
+
+
+                    <option value="EXPENSE"
+                            th:selected="${category != null
+                                and category.type == 'EXPENSE'}">
+
+                        Chi tiêu
+
+                    </option>
+
+
+                    <option value="INCOME"
+                            th:selected="${category != null
+                                and category.type == 'INCOME'}">
+
+                        Thu nhập
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- ================= ICON ================= -->
+
+            <div class="form-group">
+
+                <label for="categoryIconFile">
+
+                    Icon danh mục
+
+                </label>
+
+
+                <!-- Icon cũ -->
+
+                <div
+                    th:if="${modalMode == 'edit'
+                        and category.iconUrl != null
+                        and !category.iconUrl.isEmpty()}"
+                    class="current-category-icon">
+
+                    <span>
+                        Icon hiện tại:
+                    </span>
+
+                    <img
+                        th:src="${category.iconUrl}"
+                        alt="Icon hiện tại">
+
+                </div>
+
+
+                <input type="file"
+                       id="categoryIconFile"
+                       name="iconFile"
+                       accept="image/png,image/jpeg,image/jpg,image/webp">
+
+
+                <small>
+
+                    Chọn ảnh từ máy.
+                    Hỗ trợ PNG, JPG, JPEG, WEBP.
+
+                    <span th:if="${modalMode == 'edit'}">
+                        Nếu không chọn ảnh mới,
+                        icon hiện tại sẽ được giữ nguyên.
+                    </span>
+
+                </small>
+
+            </div>
+
+
+            <!-- ================= MÀU ================= -->
+
+            <div class="form-group">
+
+                <label for="categoryColor">
+
+                    Màu danh mục
+
+                </label>
+
+
+                <div class="color-input-wrapper">
+
+                    <input type="color"
+                           id="categoryColorPicker"
+                           th:value="${category != null
+                                and category.color != null
+                                and !category.color.isEmpty()
+                                ? category.color
+                                : '#4CAF50'}">
+
+
+                    <input type="text"
+                           id="categoryColor"
+                           name="color"
+                           maxlength="7"
+                           th:value="${category != null
+                                and category.color != null
+                                and !category.color.isEmpty()
+                                ? category.color
+                                : '#4CAF50'}"
+                           placeholder="#4CAF50">
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= BUTTON ================= -->
+
+            <div class="modal-actions">
+
+                <a th:href="@{/admin/categories}"
+                   class="btn-cancel">
+
+                    Hủy
+
+                </a>
+
+
+                <button type="submit"
+                        class="btn-primary"
+                        th:text="${modalMode == 'edit'
+                            ? 'Lưu thay đổi'
+                            : 'Thêm danh mục'}">
+
+                    Thêm danh mục
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

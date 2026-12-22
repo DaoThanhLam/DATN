@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard Admin | FinanceManage</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/admin_category.css}">
+           <link rel="stylesheet"
+          th:href="@{/css/admin_user_style.css}">
+          <link rel="stylesheet"
+          th:href="@{/css/admin_dashboard.css}">
+</head>
+
+<body>
+
+<!-- SỬ DỤNG SIDEBAR ĐÃ CÓ -->
+<div th:replace="~{fragments/admin_navbar :: adminSidebar}"></div>
+
+<!-- NỘI DUNG DASHBOARD -->
+<main class="main-content">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="page-heading">
+        <div>
+            <h1>Tổng quan hệ thống</h1>
+
+            <p class="page-description">
+                Xin chào,
+                <strong th:text="${user != null ? user.displayName : 'Quản trị viên'}">
+                    Quản trị viên
+                </strong>!
+                Chào mừng bạn quay trở lại FinanceManage.
+            </p>
+        </div>
+
+        <a th:href="@{/admin/users}" class="btn-manage">
+            <i class="bi bi-people-fill"></i>
+            Quản lý tài khoản
+        </a>
+    </div>
+
+    <!-- CÁC THẺ THỐNG KÊ -->
+    <div class="row g-4 mb-4">
+
+        <!-- Tổng tài khoản -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Tổng tài khoản</span>
+
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+
+                <div class="stat-number"
+                     th:text="${totalUsers}">0</div>
+
+                <div class="stat-note">
+                    Tổng số tài khoản trong hệ thống
+                </div>
+            </div>
+        </div>
+
+        <!-- Tài khoản hoạt động -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Đang hoạt động</span>
+
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                </div>
+
+                <div class="stat-number"
+                     th:text="${activeUsers}">0</div>
+
+                <div class="stat-note">
+                    Tài khoản có trạng thái ACTIVE
+                </div>
+            </div>
+        </div>
+
+        <!-- Tài khoản không hoạt động -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Ngừng hoạt động</span>
+
+                    <div class="stat-icon icon-orange">
+                        <i class="bi bi-person-x-fill"></i>
+                    </div>
+                </div>
+
+                <div class="stat-number"
+                     th:text="${inactiveUsers}">0</div>
+
+                <div class="stat-note">
+                    Tài khoản có trạng thái INACTIVE
+                </div>
+            </div>
+        </div>
+
+        <!-- Quản trị viên -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Quản trị viên</span>
+
+                    <div class="stat-icon icon-purple">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                </div>
+
+                <div class="stat-number"
+                     th:text="${adminUsers}">0</div>
+
+                <div class="stat-note">
+                    Tài khoản có vai trò ADMIN
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BIỂU ĐỒ VÀ CƠ CẤU -->
+    <div class="row g-4 mb-4">
+
+        <!-- Biểu đồ -->
+        <div class="col-12 col-lg-7">
+            <section class="section-card">
+                <h2 class="section-title">Trạng thái tài khoản</h2>
+
+                <p class="section-description">
+                    Tỷ lệ tài khoản đang hoạt động và ngừng hoạt động
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="accountChart"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <!-- Cơ cấu -->
+        <div class="col-12 col-lg-5">
+            <section class="section-card">
+                <h2 class="section-title">Cơ cấu tài khoản</h2>
+
+                <p class="section-description">
+                    Phân loại tài khoản theo vai trò
+                </p>
+
+                <div class="summary-row">
+                    <span class="summary-label">
+                        <i class="bi bi-person-fill text-primary me-2"></i>
+                        Người dùng
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${normalUsers}">0</span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="summary-label">
+                        <i class="bi bi-shield-fill text-purple me-2"></i>
+                        Quản trị viên
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${adminUsers}">0</span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="summary-label">
+                        <i class="bi bi-people-fill text-secondary me-2"></i>
+                        Tổng tài khoản
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${totalUsers}">0</span>
+                </div>
+
+                <a th:href="@{/admin/users}"
+                   class="btn btn-outline-primary w-100 mt-4">
+                    Xem danh sách tài khoản
+                    <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </section>
+        </div>
+
+    </div>
+
+    <!-- TÀI KHOẢN MỚI NHẤT -->
+    <section class="section-card">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+                <h2 class="section-title">Tài khoản mới nhất</h2>
+
+                <p class="section-description mb-0">
+                    Danh sách 5 tài khoản được tạo gần đây
+                </p>
+            </div>
+
+            <a th:href="@{/admin/users}"
+               class="btn btn-outline-primary btn-sm">
+                Xem tất cả
+                <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+
+                <thead>
+                <tr>
+                    <th>Tài khoản</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="account : ${recentUsers}">
+
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <img class="account-avatar"
+                                 th:src="${account.avatar == null
+                                      or #strings.isEmpty(account.avatar)
+                                      ? '/uploads/avatar/default_avatar.png'
+                                      : (account.avatar == 'default_avatar.png'
+                                          ? '/uploads/avatar/default_avatar.png'
+                                          : '/uploads/avatars/' + account.avatar)}"
+                                 alt="Avatar"
+                                 onerror="this.onerror=null;this.src='/uploads/avatar/default_avatar.png';">
+
+                            <span class="account-name"
+                                  th:text="${account.displayName}">
+                                Người dùng
+                            </span>
+                        </div>
+                    </td>
+
+                    <td th:text="${account.email}">
+                        email@example.com
+                    </td>
+
+                    <td>
+                        <span class="role-badge"
+                              th:classappend="${account.role == 'ADMIN'}
+                                  ? ' role-admin' : ' role-user'"
+                              th:text="${account.role == 'ADMIN'}
+                                  ? 'Quản trị viên' : 'Người dùng'">
+                            Người dùng
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${account.status == 'ACTIVE'}
+                                  ? ' status-active' : ' status-inactive'"
+                              th:text="${account.status == 'ACTIVE'}
+                                  ? 'Hoạt động' : 'Ngừng hoạt động'">
+                            Hoạt động
+                        </span>
+                    </td>
+
+                    <td class="text-nowrap"
+                        th:text="${account.createdAt != null
+                            ? #temporals.format(account.createdAt, 'dd/MM/yyyy')
+                            : '—'}">
+                        01/01/2026
+                    </td>
+
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(recentUsers)}">
+                    <td colspan="6"
+                        class="text-center text-secondary py-4">
+                        Chưa có tài khoản nào.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        FinanceManage © 2026 - Trang quản trị hệ thống
+    </footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script th:inline="javascript">
+    const activeUsers = /*[[${activeUsers}]]*/ 0;
+    const inactiveUsers = /*[[${inactiveUsers}]]*/ 0;
+
+    const chartCanvas = document.getElementById('accountChart');
+
+    new Chart(chartCanvas, {
+        type: 'doughnut',
+
+        data: {
+            labels: ['Đang hoạt động', 'Ngừng hoạt động'],
+
+            datasets: [{
+                data: [activeUsers, inactiveUsers],
+                backgroundColor: ['#22c55e', '#f97316'],
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+
+            plugins: {
+                legend: {
+                    position: 'bottom',
+
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

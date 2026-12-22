@@ -1,0 +1,471 @@
+<div th:fragment="transactionModal"
+     class="transaction-modal-overlay"
+     id="transactionModal"
+     th:classappend="${modalMode == 'create'
+            or modalMode == 'edit'
+            ? ' show'
+            : ''}">
+
+    <div class="transaction-modal">
+
+
+        <!-- =====================================================
+             HEADER
+        ====================================================== -->
+
+        <div class="transaction-modal-header">
+
+            <div>
+
+                <h2 th:text="${modalMode == 'edit'
+                        ? 'Chỉnh sửa giao dịch'
+                        : 'Thêm giao dịch'}">
+
+                    Thêm giao dịch
+
+                </h2>
+
+
+                <p th:text="${modalMode == 'edit'
+                        ? 'Cập nhật thông tin giao dịch'
+                        : 'Thêm một khoản thu nhập hoặc chi tiêu'}">
+
+                    Thêm một khoản thu nhập hoặc chi tiêu
+
+                </p>
+
+            </div>
+
+
+            <a th:href="@{/transactions}"
+               class="modal-close">
+
+                ×
+
+            </a>
+
+        </div>
+
+
+        <!-- =====================================================
+             FORM
+        ====================================================== -->
+
+        <form method="post"
+              th:action="${modalMode == 'edit'
+                    ? '/transactions/edit/' + transaction.id
+                    : '/transactions/create'}">
+
+
+            <!-- CSRF -->
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+
+            <!-- =================================================
+                 TYPE
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="transactionType">
+                    Loại giao dịch
+                </label>
+
+
+                <select id="transactionType"
+                        name="type"
+                        required>
+
+                    <option value="">
+                        -- Chọn loại giao dịch --
+                    </option>
+
+
+                    <option value="EXPENSE"
+                            th:selected="${transaction.type == 'EXPENSE'}">
+
+                        Chi tiêu
+
+                    </option>
+
+
+                    <option value="INCOME"
+                            th:selected="${transaction.type == 'INCOME'}">
+
+                        Thu nhập
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- =================================================
+                 SUBTYPE
+            ================================================== -->
+
+            <div class="form-group"
+                 id="transactionSubtypeGroup">
+
+                <label for="transactionSubtype">
+                    Loại khoản thu
+                </label>
+
+
+                <select id="transactionSubtype"
+                        name="transactionSubtype">
+
+                    <option value="NORMAL"
+                            th:selected="${transaction.transactionSubtype == null
+                                or transaction.transactionSubtype == 'NORMAL'}">
+
+                        Thu nhập bình thường
+
+                    </option>
+
+
+                    <option value="REFUND"
+                            th:selected="${transaction.transactionSubtype == 'REFUND'}">
+
+                        Hoàn tiền / hoàn chi phí
+
+                    </option>
+
+                </select>
+
+
+                <small>
+                    Chọn "Hoàn tiền" khi khoản thu này trả lại
+                    một phần hoặc toàn bộ khoản chi trước đó.
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 REFUND SOURCE
+            ================================================== -->
+
+            <div class="form-group"
+                 id="refundSourceGroup">
+
+                <label for="relatedTransactionId">
+                    Hoàn cho khoản chi
+                </label>
+
+
+                <select id="relatedTransactionId"
+                        name="relatedTransactionId">
+
+                    <option value="">
+                        -- Chọn khoản chi cần hoàn --
+                    </option>
+
+
+                    <option th:each="expense : ${refundSourceTransactions}"
+
+                            th:value="${expense.id}"
+
+                            th:data-category-id="${expense.category.id}"
+
+                            th:data-category-name="${expense.category.name}"
+
+                            th:selected="${transaction.relatedTransaction != null
+                                and transaction.relatedTransaction.id == expense.id}"
+
+                            th:text="${expense.category.name
+                                + ' - '
+                                + #numbers.formatDecimal(
+                                    expense.amount,
+                                    0,
+                                    'COMMA',
+                                    0,
+                                    'POINT'
+                                )
+                                + ' ₫ - '
+                                + #temporals.format(
+                                    expense.transactionDate,
+                                    'dd/MM/yyyy'
+                                )}">
+
+                        Game - 600.000 ₫ - 04/10/2026
+
+                    </option>
+
+                </select>
+
+
+                <small>
+
+                    Chọn khoản chi gốc mà khoản tiền này đang hoàn lại.
+
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 WALLET
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="transactionWallet">
+                    Ví
+                </label>
+
+
+                <select id="transactionWallet"
+                        name="walletId"
+                        required>
+
+                    <option value="">
+                        -- Chọn ví --
+                    </option>
+
+
+                   
+                    <option th:each="wallet : ${wallets}"
+                            th:value="${wallet.id}"
+                            th:attr="data-balance=${wallet.balance}"
+                            th:selected="${transaction.wallet != null
+                                and transaction.wallet.id == wallet.id}"
+                            th:text="${wallet.name}">
+                        Tiền mặt
+                    </option>
+
+
+                </select>
+
+                <small id="selectedWalletBalance"
+                    class="selected-wallet-balance"
+                    style="display: none;">
+                </small>
+
+
+                <small th:if="${wallets.isEmpty()}">
+
+                    Bạn chưa có ví nào.
+                    Hãy tạo ví trước.
+
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 CATEGORY
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="transactionCategory">
+                    Danh mục
+                </label>
+
+
+                <!--
+                    Dùng khi:
+                    - EXPENSE
+                    - INCOME NORMAL
+                -->
+
+                <select id="transactionCategory">
+
+                    <option value="">
+                        -- Chọn danh mục --
+                    </option>
+
+
+                    <!-- EXPENSE -->
+
+                    <option th:each="category : ${expenseCategories}"
+
+                            th:value="${category.id}"
+
+                            th:data-type="${category.type}"
+
+                            th:selected="${transaction.category != null
+                                and transaction.category.id == category.id}"
+
+                            th:text="${category.name}">
+
+                        Ăn uống
+
+                    </option>
+
+
+                    <!-- INCOME -->
+
+                    <option th:each="category : ${incomeCategories}"
+
+                            th:value="${category.id}"
+
+                            th:data-type="${category.type}"
+
+                            th:selected="${transaction.category != null
+                                and transaction.category.id == category.id}"
+
+                            th:text="${category.name}">
+
+                        Lương
+
+                    </option>
+
+                </select>
+
+
+                <!--
+                    Dùng khi REFUND.
+                    Category lấy từ khoản chi gốc.
+                -->
+
+                <input type="text"
+                       id="refundCategoryDisplay"
+                       readonly
+                       placeholder="Danh mục"
+                       th:value="${transaction.category != null
+                            ? transaction.category.name
+                            : ''}"
+                       style="display: none;">
+
+
+                <!--
+                    Category ID thật sự gửi Backend.
+                -->
+
+                <input type="hidden"
+                       id="transactionCategoryId"
+                       name="categoryId"
+                       th:value="${transaction.category != null
+                            ? transaction.category.id
+                            : ''}">
+
+            </div>
+
+
+            <!-- =================================================
+                 AMOUNT
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="transactionAmount">
+                    Số tiền
+                </label>
+
+                <div class="amount-wrapper">
+
+                    <input type="text"
+                        id="transactionAmountDisplay"
+                        class="money-input"
+                        inputmode="decimal"
+                        placeholder="Nhập số tiền"
+                        th:value="${transaction.amount}"
+                        required>
+
+                    <input type="hidden"
+                        id="transactionAmount"
+                        name="amount"
+                        th:value="${transaction.amount}">
+
+                    <span>₫</span>
+
+                </div>
+
+                <!-- Lỗi do Backend trả về -->
+                <small th:if="${transactionError != null}"
+                    class="transaction-form-error"
+                    th:text="${transactionError}">
+                    Số tiền hoàn vượt quá số tiền chi còn được hoàn.
+                </small>
+
+                <!-- Gợi ý khi chọn REFUND -->
+                <small id="refundAmountHint"
+                    style="display: none;">
+
+                    Số tiền hoàn không được vượt quá
+                    số tiền còn được hoàn của khoản chi đã chọn.
+
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 DATE
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="transactionDate">
+                    Ngày giao dịch
+                </label>
+
+
+                <input type="date"
+                       id="transactionDate"
+                       name="transactionDate"
+                       th:value="${transaction.transactionDate}"
+                       required>
+
+            </div>
+
+
+            <!-- =================================================
+                 DESCRIPTION
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="transactionDescription">
+                    Mô tả
+                </label>
+
+
+                <textarea id="transactionDescription"
+                          name="description"
+                          rows="4"
+                          maxlength="255"
+                          placeholder="Nhập mô tả giao dịch..."
+                          th:text="${transaction.description}">
+                </textarea>
+
+            </div>
+
+
+            <!-- =================================================
+                 ACTION
+            ================================================== -->
+
+            <div class="modal-actions">
+
+                <a th:href="@{/transactions}"
+                   class="btn-cancel">
+
+                    Hủy
+
+                </a>
+
+
+                <button type="submit"
+                        class="btn-primary"
+                        th:text="${modalMode == 'edit'
+                            ? 'Lưu thay đổi'
+                            : 'Thêm giao dịch'}">
+
+                    Thêm giao dịch
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

@@ -1,0 +1,610 @@
+
+.settings-page {
+    margin: 0;
+    min-height: 100vh;
+    background: #f5f7fb;
+    color: #1e293b;
+    font-family: Arial, sans-serif;
+}
+
+.settings-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.settings-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    padding: 25px 16px;
+    box-sizing: border-box;
+}
+
+.settings-logo {
+    display: block;
+    margin: 0 0 35px;
+    padding: 0 10px;
+    color: #2563eb;
+    font-size: 21px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.settings-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    color: #475569;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+.settings-menu-item:hover,
+.settings-menu-item.active {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.settings-main {
+    flex: 1;
+    min-width: 0;
+    padding: 36px;
+}
+
+.settings-header {
+    margin-bottom: 28px;
+}
+
+.settings-header h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+}
+
+.settings-header p,
+.settings-description {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.settings-card {
+    max-width: 850px;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.settings-card h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.settings-description {
+    margin-bottom: 26px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    font: inherit;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.field-error {
+    color: #dc2626;
+    font-size: 12px;
+}
+
+.settings-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 10px 0 25px;
+    padding: 14px;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.btn-save,
+.btn-cancel {
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-save {
+    border: 1px solid #2563eb;
+    background: #2563eb;
+    color: white;
+}
+
+.btn-save:hover {
+    background: #1d4ed8;
+}
+
+.btn-cancel {
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: #475569;
+}
+
+.btn-cancel:hover {
+    background: #f1f5f9;
+}
+
+.alert {
+    margin-bottom: 20px;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.alert-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+@media (max-width: 768px) {
+    .settings-sidebar {
+        width: 180px;
+    }
+
+    .settings-main {
+        padding: 20px 14px;
+    }
+
+    .settings-card {
+        padding: 20px 16px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .settings-container {
+        flex-direction: column;
+    }
+
+    .settings-sidebar {
+        width: 100%;
+        padding: 14px;
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .settings-logo {
+        margin-bottom: 12px;
+    }
+
+    .settings-menu-item {
+        display: inline-flex;
+        margin-bottom: 0;
+    }
+
+    .settings-actions {
+        flex-direction: column-reverse;
+    }
+
+    .settings-actions button {
+        width: 100%;
+    }
+}
+
+/* Bố cục riêng cho trang cài đặt */
+.settings-page {
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.settings-page .settings-container {
+    display: block;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.settings-page .settings-main {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Vùng chứa navbar */
+.settings-page .settings-navbar {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+}
+
+/* Nội dung nằm bên dưới navbar */
+.settings-page .settings-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 36px 40px;
+    box-sizing: border-box;
+}
+
+.settings-page .settings-header {
+    margin-bottom: 24px;
+}
+
+.settings-page .settings-card {
+    width: 100%;
+    max-width: 850px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .settings-page .settings-content {
+        padding: 20px 16px 30px;
+    }
+}
+
+/* =========================================================
+   FIX SIDEBAR CHO TRANG SETTINGS
+   Chỉ áp dụng trên trang cài đặt
+========================================================= */
+
+.settings-page {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Nội dung chính chừa chỗ cho sidebar rộng 250px */
+.settings-page .settings-container {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+}
+
+.settings-page .settings-main {
+    display: block;
+    width: auto;
+    min-width: 0;
+    min-height: 100vh;
+
+    margin-left: 250px;
+    padding: 0;
+
+    box-sizing: border-box;
+}
+
+/* Navbar không bị nội dung cài đặt đè lên */
+.settings-page .settings-navbar {
+    position: relative;
+    z-index: 101;
+    width: 100%;
+}
+
+/* Nội dung cài đặt */
+.settings-page .settings-content {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+    padding: 30px 36px 40px;
+
+    box-sizing: border-box;
+}
+
+/* Tiêu đề */
+.settings-page .settings-header {
+    margin-bottom: 24px;
+}
+
+.settings-page .settings-header h1 {
+    margin-top: 0;
+}
+
+/* Thẻ thông tin cá nhân */
+.settings-page .settings-card {
+    width: 100%;
+    max-width: 850px;
+    box-sizing: border-box;
+}
+
+/* Màn hình tablet và điện thoại:
+   Đồng bộ với breakpoint 800px của navbar */
+@media (max-width: 800px) {
+    .settings-page .settings-main {
+        margin-left: 75px;
+    }
+
+    .settings-page .settings-content {
+        padding: 24px 18px 32px;
+    }
+}
+
+@media (max-width: 520px) {
+    .settings-page .settings-content {
+        padding: 20px 12px 28px;
+    }
+
+    .settings-page .settings-card {
+        padding: 20px 14px;
+    }
+}
+
+/* Khu vực avatar */
+.avatar-section {
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.avatar-label {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.avatar-preview-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+}
+
+.avatar-preview {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #e5e7eb;
+    background: #f3f4f6;
+    flex-shrink: 0;
+}
+
+.avatar-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.avatar-info strong {
+    color: #1f2937;
+    font-size: 15px;
+}
+
+.avatar-info p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.btn-choose-avatar,
+.btn-remove-avatar {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-choose-avatar {
+    color: white;
+    background: #2563eb;
+}
+
+.btn-choose-avatar:hover {
+    background: #1d4ed8;
+}
+
+.btn-remove-avatar {
+    color: #4b5563;
+    background: #f3f4f6;
+}
+
+.btn-remove-avatar:hover {
+    background: #e5e7eb;
+}
+
+@media (max-width: 576px) {
+    .avatar-preview-wrapper {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .avatar-preview {
+        width: 88px;
+        height: 88px;
+    }
+}
+.security-card {
+    margin-top: 24px;
+}
+
+.security-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.security-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eff6ff;
+    font-size: 22px;
+}
+
+.security-info {
+    flex: 1;
+}
+
+.security-info h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #1f2937;
+}
+
+.security-info p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #6b7280;
+}
+
+.btn-change-password {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-change-password:hover {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+}
+
+@media (max-width: 576px) {
+    .security-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .security-info {
+        min-width: 0;
+    }
+
+    .btn-change-password {
+        width: 100%;
+    }
+}
+
+/* Khu vực thay đổi email */
+.email-change-card {
+    margin-top: 24px;
+}
+
+.email-change-card h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #26352c;
+}
+
+.email-otp-section {
+    margin-top: 24px;
+}
+
+.settings-divider {
+    height: 1px;
+    background: #e5e9e6;
+    margin: 24px 0;
+}
+
+.resend-otp-form {
+    margin-top: 12px;
+}
+
+.btn-resend-otp {
+    border: none;
+    background: transparent;
+    color: #198754;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 0;
+}
+
+.btn-resend-otp:hover {
+    color: #126c40;
+    text-decoration: underline;
+}
+
+.email-change-card input[readonly] {
+    background: #f5f7f5;
+    cursor: not-allowed;
+}

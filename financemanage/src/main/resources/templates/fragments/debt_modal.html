@@ -1,0 +1,835 @@
+<div th:fragment="debtFormModal"
+     class="debt-modal-overlay"
+     id="debtModal"
+     th:classappend="${modalMode == 'create'
+          or modalMode == 'edit'
+          or modalMode == 'payment'
+          ? ' show'
+          : ''}">
+
+    <div class="debt-modal">
+
+
+        <!-- ===================================================== 
+             HEADER
+        ====================================================== -->
+
+        <div class="debt-modal-header">
+
+
+            <div>
+
+                <h2 th:if="${modalMode == 'create'}">
+                    Thêm khoản nợ
+                </h2>
+
+
+                <h2 th:if="${modalMode == 'edit'}">
+                    Chỉnh sửa khoản nợ
+                </h2>
+
+
+                <h2 th:if="${modalMode == 'payment'}">
+
+                    <span th:if="${debt.direction == 'BORROWED'}">
+                        Trả nợ
+                    </span>
+
+                    <span th:if="${debt.direction == 'LENT'}">
+                        Nhận tiền trả nợ
+                    </span>
+
+                </h2>
+
+
+                <p th:if="${modalMode == 'create'}">
+                    Thêm một khoản vay hoặc khoản cho người khác vay.
+                </p>
+
+
+                <p th:if="${modalMode == 'edit'}">
+                    Cập nhật thông tin khoản nợ.
+                </p>
+
+
+                <p th:if="${modalMode == 'payment'}">
+
+                    <span th:if="${debt.direction == 'BORROWED'}">
+                        Ghi nhận một lần trả nợ.
+                    </span>
+
+                    <span th:if="${debt.direction == 'LENT'}">
+                        Ghi nhận khoản tiền người khác trả cho bạn.
+                    </span>
+
+                </p>
+
+            </div>
+
+
+            <a th:href="@{/debts}"
+               class="debt-modal-close">
+
+                ×
+
+            </a>
+
+        </div>
+
+
+        <!-- =====================================================
+             CREATE
+        ====================================================== -->
+
+        <form th:if="${modalMode == 'create'}"
+              method="post"
+              th:action="@{/debts/create}">
+
+
+            <!-- CSRF -->
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+
+            <!-- =================================================
+                 DIRECTION
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="debtDirection">
+                    Loại khoản nợ
+                </label>
+
+
+                <select id="debtDirection"
+                        name="direction"
+                        required>
+
+                    <option value="BORROWED"
+                            th:selected="${debt.direction == 'BORROWED'}">
+
+                        Khoản phải trả
+
+                    </option>
+
+
+                    <option value="LENT"
+                            th:selected="${debt.direction == 'LENT'}">
+
+                        Khoản phải thu
+
+                    </option>
+
+                </select>
+
+
+                <small>
+                    Chọn "Khoản phải trả" khi bạn vay tiền.
+                    Chọn "Khoản phải thu" khi bạn cho vay.
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 PERSON
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="debtPersonName">
+                    Người liên quan
+                </label>
+
+
+                <input type="text"
+                       id="debtPersonName"
+                       name="personName"
+                       maxlength="100"
+                       placeholder="Nhập tên người liên quan"
+                       th:value="${debt.personName}"
+                       required>
+
+            </div>
+
+
+            <!-- =================================================
+                 AMOUNT - CREATE
+            ================================================== -->
+
+          <div class="form-group">
+
+            <label for="debtOriginalAmountDisplay">
+                Số tiền
+            </label>
+
+            <div class="amount-wrapper">
+
+                <!-- Input hiển thị -->
+                <input type="text"
+                    id="debtOriginalAmountDisplay"
+                    inputmode="numeric"
+                    placeholder="Nhập số tiền"
+                    required>
+
+                <!-- Input hidden gửi Backend -->
+                <input type="hidden"
+                    id="debtOriginalAmount"
+                    name="originalAmount"
+                    th:value="${debt.originalAmount}">
+
+                <span>
+                    ₫
+                </span>
+
+            </div>
+
+            <small th:if="${debtError != null}"
+                class="debt-form-error"
+                th:text="${debtError}">
+                Lỗi khoản nợ
+            </small>
+
+        </div>
+
+
+            <!-- =================================================
+                 WALLET
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="debtWallet">
+                    Ví
+                </label>
+
+
+                <select id="debtWallet"
+                        name="walletId"
+                        required>
+
+                    <option value="">
+                        -- Chọn ví --
+                    </option>
+
+
+                    <option th:each="wallet : ${wallets}"
+                            th:value="${wallet.id}"
+                            th:selected="${debt.wallet != null
+                                and debt.wallet.id == wallet.id}"
+                            th:text="${wallet.name}">
+
+                        Tiền mặt
+
+                    </option>
+
+                </select>
+
+
+                <small th:if="${wallets.isEmpty()}">
+
+                    Bạn chưa có ví nào.
+                    Hãy tạo ví trước.
+
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 START DATE
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="debtStartDate">
+                    Ngày bắt đầu
+                </label>
+
+
+                <input type="date"
+                       id="debtStartDate"
+                       name="startDate"
+                       th:value="${debt.startDate}"
+                       required>
+
+            </div>
+
+
+            <!-- =================================================
+                 DEADLINE
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="debtDeadline">
+                    Hạn trả
+                </label>
+
+
+                <input type="date"
+                       id="debtDeadline"
+                       name="deadline"
+                       th:value="${debt.deadline}">
+
+
+                <small>
+                    Có thể để trống nếu không có hạn trả.
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 DESCRIPTION
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="debtDescription">
+                    Mô tả
+                </label>
+
+
+                <textarea id="debtDescription"
+                          name="description"
+                          rows="4"
+                          maxlength="255"
+                          placeholder="Nhập mô tả khoản nợ..."
+                          th:text="${debt.description}">
+                </textarea>
+
+            </div>
+
+
+            <!-- =================================================
+                 ACTION
+            ================================================== -->
+
+            <div class="modal-actions">
+
+                <a th:href="@{/debts}"
+                   class="btn-cancel">
+
+                    Hủy
+
+                </a>
+
+
+                <button type="submit"
+                        class="btn-primary">
+
+                    Thêm khoản nợ
+
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- =====================================================
+             EDIT
+        ====================================================== -->
+
+        <form th:if="${modalMode == 'edit'}"
+              method="post"
+              th:action="@{'/debts/edit/' + ${debt.id}}">
+
+
+            <!-- CSRF -->
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+
+            <!-- =================================================
+                 DIRECTION
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="editDebtDirection">
+                    Loại khoản nợ
+                </label>
+
+
+                <select id="editDebtDirection"
+                        name="direction"
+                        required>
+
+                    <option value="BORROWED"
+                            th:selected="${debt.direction == 'BORROWED'}">
+
+                        Khoản phải trả
+
+                    </option>
+
+
+                    <option value="LENT"
+                            th:selected="${debt.direction == 'LENT'}">
+
+                        Khoản phải thu
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- =================================================
+                 PERSON
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="editDebtPersonName">
+                    Người liên quan
+                </label>
+
+
+                <input type="text"
+                       id="editDebtPersonName"
+                       name="personName"
+                       maxlength="100"
+                       th:value="${debt.personName}"
+                       required>
+
+            </div>
+
+
+            <!-- =================================================
+                 AMOUNT - EDIT
+            ================================================== -->
+
+          <div class="form-group">
+
+            <label for="debtOriginalAmountDisplay">
+                Số tiền nợ ban đầu
+            </label>
+
+            <div class="amount-wrapper">
+
+                <!-- Input hiển thị -->
+                <input type="text"
+                    id="debtOriginalAmountDisplay"
+                    inputmode="numeric"
+                    placeholder="Nhập số tiền"
+                    required>
+
+                <!-- Input hidden gửi Backend -->
+                <input type="hidden"
+                    id="debtOriginalAmount"
+                    name="originalAmount"
+                    th:value="${debt.originalAmount}">
+
+                <span>
+                    ₫
+                </span>
+
+            </div>
+
+            <small th:if="${debtError != null}"
+                class="debt-form-error"
+                th:text="${debtError}">
+                Lỗi khoản nợ
+            </small>
+
+        </div>
+
+
+            <!-- =================================================
+                 WALLET
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="editDebtWallet">
+                    Ví
+                </label>
+
+
+                <select id="editDebtWallet"
+                        name="walletId"
+                        required>
+
+                    <option value="">
+                        -- Chọn ví --
+                    </option>
+
+
+                    <option th:each="wallet : ${wallets}"
+                            th:value="${wallet.id}"
+                            th:selected="${debt.wallet != null
+                                and debt.wallet.id == wallet.id}"
+                            th:text="${wallet.name}">
+
+                        Tiền mặt
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- =================================================
+                 START DATE
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="editDebtStartDate">
+                    Ngày bắt đầu
+                </label>
+
+
+                <input type="date"
+                       id="editDebtStartDate"
+                       name="startDate"
+                       th:value="${debt.startDate}"
+                       required>
+
+            </div>
+
+
+            <!-- =================================================
+                 DEADLINE
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="editDebtDeadline">
+                    Hạn trả
+                </label>
+
+
+                <input type="date"
+                       id="editDebtDeadline"
+                       name="deadline"
+                       th:value="${debt.deadline}">
+
+
+                <small>
+                    Có thể để trống nếu không có hạn trả.
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 DESCRIPTION
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="editDebtDescription">
+                    Mô tả
+                </label>
+
+
+                <textarea id="editDebtDescription"
+                          name="description"
+                          rows="4"
+                          maxlength="255"
+                          placeholder="Nhập mô tả khoản nợ..."
+                          th:text="${debt.description}">
+                </textarea>
+
+            </div>
+
+
+            <!-- =================================================
+                 ACTION
+            ================================================== -->
+
+            <div class="modal-actions">
+
+                <a th:href="@{/debts}"
+                   class="btn-cancel">
+
+                    Hủy
+
+                </a>
+
+
+                <button type="submit"
+                        class="btn-primary">
+
+                    Lưu thay đổi
+
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- =====================================================
+             PAYMENT
+        ====================================================== -->
+
+        <form th:if="${modalMode == 'payment'}"
+              method="post"
+              th:action="@{'/debts/' + ${debt.id} + '/payment'}">
+
+
+            <!-- CSRF -->
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+
+            <!-- =================================================
+                 DEBT SUMMARY
+            ================================================== -->
+
+            <div class="debt-payment-summary">
+
+
+                <div class="payment-summary-person">
+
+                    <span>
+                        Khoản nợ
+                    </span>
+
+                    <strong th:text="${debt.personName}">
+                        Nguyễn Văn A
+                    </strong>
+
+                </div>
+
+
+                <div class="payment-summary-row">
+
+                    <span>
+                        Nợ ban đầu
+                    </span>
+
+                    <strong th:text="${#numbers.formatDecimal(
+                        debt.originalAmount,
+                        0,
+                        'COMMA',
+                        0,
+                        'POINT'
+                    ) + ' ₫'}">
+
+                        10.000.000 ₫
+
+                    </strong>
+
+                </div>
+
+
+                <div class="payment-summary-row">
+
+                    <span>
+                        Đã thanh toán
+                    </span>
+
+                    <strong th:text="${#numbers.formatDecimal(
+                        paidAmount,
+                        0,
+                        'COMMA',
+                        0,
+                        'POINT'
+                    ) + ' ₫'}">
+
+                        3.000.000 ₫
+
+                    </strong>
+
+                </div>
+
+
+                <div class="payment-summary-row remaining">
+
+                    <span>
+                        Còn lại
+                    </span>
+
+                    <strong th:text="${#numbers.formatDecimal(
+                        remainingAmount,
+                        0,
+                        'COMMA',
+                        0,
+                        'POINT'
+                    ) + ' ₫'}">
+
+                        7.000.000 ₫
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 WALLET
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="paymentWallet">
+                    Ví
+                </label>
+
+
+                <select id="paymentWallet"
+                        name="walletId"
+                        required>
+
+                    <option value="">
+                        -- Chọn ví --
+                    </option>
+
+
+                    <option th:each="wallet : ${wallets}"
+                            th:value="${wallet.id}"
+                            th:selected="${debtPayment.wallet != null
+                                and debtPayment.wallet.id == wallet.id}"
+                            th:text="${wallet.name}">
+
+                        Tiền mặt
+
+                    </option>
+
+                </select>
+
+
+                <small th:if="${wallets.isEmpty()}">
+
+                    Bạn chưa có ví nào.
+
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 AMOUNT - PAYMENT
+            ================================================== -->
+
+       <div class="form-group">
+
+            <label for="paymentAmountDisplay">
+                Số tiền
+            </label>
+
+            <div class="amount-wrapper">
+
+                <!-- Input hiển thị -->
+                <input type="text"
+                    id="paymentAmountDisplay"
+                    inputmode="numeric"
+                    placeholder="Nhập số tiền"
+                    required>
+
+                <!-- Input hidden gửi Backend -->
+                <input type="hidden"
+                    id="paymentAmount"
+                    name="amount"
+                    th:value="${debtPayment.amount}">
+
+                <span>
+                    ₫
+                </span>
+
+            </div>
+
+            <small th:if="${debtPaymentError != null}"
+                class="debt-form-error"
+                th:text="${debtPaymentError}">
+                Số tiền thanh toán vượt quá số nợ còn lại.
+            </small>
+
+        </div>
+
+
+            <!-- =================================================
+                 PAYMENT DATE
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="paymentDate">
+                    Ngày thanh toán
+                </label>
+
+
+                <input type="date"
+                       id="paymentDate"
+                       name="paymentDate"
+                       th:value="${debtPayment.paymentDate}"
+                       required>
+
+            </div>
+
+
+            <!-- =================================================
+                 NOTE
+            ================================================== -->
+
+            <div class="form-group">
+
+                <label for="paymentNote">
+                    Ghi chú
+                </label>
+
+
+                <textarea id="paymentNote"
+                          name="note"
+                          rows="3"
+                          maxlength="255"
+                          placeholder="Nhập ghi chú..."
+                          th:text="${debtPayment.note}">
+                </textarea>
+
+            </div>
+
+
+            <!-- =================================================
+                 ACTION
+            ================================================== -->
+
+            <div class="modal-actions">
+
+                <a th:href="@{'/debts/' + ${debt.id}}"
+                   class="btn-cancel">
+
+                    Hủy
+
+                </a>
+
+
+                <button type="submit"
+                        class="btn-primary">
+
+
+                    <span th:if="${debt.direction == 'BORROWED'}">
+                        Xác nhận trả nợ
+                    </span>
+
+
+                    <span th:if="${debt.direction == 'LENT'}">
+                        Xác nhận nhận tiền
+                    </span>
+
+
+                </button>
+
+            </div>
+
+        </form>
+
+
+    </div>
+
+</div>

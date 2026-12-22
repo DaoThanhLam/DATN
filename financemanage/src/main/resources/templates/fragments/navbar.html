@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="navbar">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+
+        <!-- Logo -->
+        <div class="sidebar-logo">
+            <div class="logo-icon">₫</div>
+
+            <div class="logo-text">
+                <span>Finance</span>Manage
+            </div>
+        </div>
+
+           
+    <!-- ================= NOTIFICATIONS ================= -->
+    <div class="notification-wrapper">
+
+        <button type="button"
+                class="notification-button"
+                onclick="toggleNotificationMenu(event)">
+
+            <span class="notification-icon">🔔</span>
+            <span>Thông báo</span>
+
+            <span class="notification-badge"
+                th:if="${unreadCount != null and unreadCount > 0}"
+                th:text="${unreadCount > 99 ? '99+' : unreadCount}">
+                1
+            </span>
+
+        </button>
+
+        
+    <div class="notification-dropdown" id="notificationMenu">
+
+        <!-- TIÊU ĐỀ -->
+        <div class="notification-header">
+            <strong>Thông báo gần đây</strong>
+        </div>
+
+        <!-- 2 TAB THÔNG BÁO -->
+        <div class="notification-tabs">
+
+            <button type="button"
+                    class="notification-tab active"
+                    id="userNotificationTab"
+                    onclick="switchNotificationTab('user')">
+
+                <span>🔔</span>
+                <span>Thông báo người dùng</span>
+
+            </button>
+
+            <button type="button"
+                    class="notification-tab"
+                    id="adminNotificationTab"
+                    onclick="switchNotificationTab('admin')">
+
+                <span>📢</span>
+                <span>Thông báo Admin</span>
+
+            </button>
+
+        </div>
+
+
+        <!-- ================= THÔNG BÁO NGƯỜI DÙNG ================= -->
+
+        <div class="notification-tab-content active"
+            id="userNotificationPanel">
+
+            <div class="notification-content-header">
+
+                <strong>Thông báo của tôi</strong>
+
+                <button type="button"
+                        class="notification-delete-all"
+                        onclick="deleteAllReadNotifications()">
+                    Xóa tất cả đã đọc
+                </button>
+
+            </div>
+
+            <div class="notification-empty"
+                th:if="${recentNotifications == null
+                        or #lists.isEmpty(recentNotifications)}">
+
+                <span>🔔</span>
+                <p>Chưa có thông báo nào.</p>
+
+            </div>
+
+            <div class="notification-list"
+                th:if="${recentNotifications != null
+                        and !#lists.isEmpty(recentNotifications)}">
+
+                <div class="notification-item"
+                    th:each="notification : ${recentNotifications}"
+                    th:classappend="${notification.read ? ' read' : ' unread'}">
+
+                    <a class="notification-link"
+                    th:href="@{/notifications/{id}/open(id=${notification.id})}">
+
+                        <div class="notification-item-top">
+
+                            <strong th:text="${notification.title}">
+                                Tiêu đề thông báo
+                            </strong>
+
+                            <span class="notification-unread-dot"
+                                th:if="${!notification.read}">
+                            </span>
+
+                        </div>
+
+                        <p th:text="${notification.message}">
+                            Nội dung thông báo
+                        </p>
+
+                        <span class="notification-time"
+                            th:text="${#temporals.format(
+                                notification.createdAt,
+                                'dd/MM/yyyy HH:mm'
+                            )}">
+                        </span>
+
+                    </a>
+
+                    <div class="notification-item-footer">
+
+                        <button type="button"
+                                class="notification-mark-read"
+                                th:if="${!notification.read}"
+                                th:attr="data-notification-id=${notification.id}"
+                                onclick="markNotificationAsRead(this)">
+                            Đánh dấu đã đọc
+                        </button>
+
+                        <span th:if="${notification.read}">
+                            Đã đọc
+                        </span>
+
+                        <button type="button"
+                                class="notification-delete"
+                                th:if="${notification.read}"
+                                th:attr="data-notification-id=${notification.id}"
+                                onclick="deleteNotification(this)">
+                            Xóa
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= THÔNG BÁO ADMIN ================= -->
+
+        <div class="notification-tab-content"
+            id="adminNotificationPanel">
+
+            <div class="notification-content-header">
+                <strong>Thông báo từ hệ thống</strong>
+            </div>
+
+            <div class="notification-empty"
+                th:if="${recentAdminAnnouncements == null
+                        or #lists.isEmpty(recentAdminAnnouncements)}">
+
+                <span>📢</span>
+                <p>Hiện chưa có thông báo từ hệ thống.</p>
+
+            </div>
+
+            <div class="admin-announcement-list"
+                th:if="${recentAdminAnnouncements != null
+                        and !#lists.isEmpty(recentAdminAnnouncements)}">
+
+                <div class="admin-announcement-item"
+                    th:each="announcement : ${recentAdminAnnouncements}">
+
+                    <div class="notification-item-top">
+
+                        <strong th:text="${announcement.title}">
+                            Tiêu đề thông báo
+                        </strong>
+
+                        <span class="admin-announcement-label"
+                            th:switch="${announcement.type}">
+
+                            <span th:case="MAINTENANCE">Bảo trì</span>
+                            <span th:case="FEATURE_UPDATE">Cập nhật</span>
+                            <span th:case="POLICY">Chính sách</span>
+                            <span th:case="GENERAL">Chung</span>
+
+                        </span>
+
+                    </div>
+
+                    <p class="admin-announcement-message"
+                    th:text="${announcement.message}">
+                        Nội dung thông báo
+                    </p>
+
+                    <span class="notification-time"
+                        th:text="${#temporals.format(
+                            announcement.createdAt,
+                            'dd/MM/yyyy HH:mm'
+                        )}">
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+        <!-- CSRF token -->
+        <input type="hidden"
+            id="notificationCsrfToken"
+            th:if="${_csrf != null}"
+            th:value="${_csrf.token}">
+
+        <input type="hidden"
+            id="notificationCsrfHeader"
+            th:if="${_csrf != null}"
+            th:value="${_csrf.headerName}">
+
+        <!-- API base path -->
+        <input type="hidden"
+            id="notificationApiBase"
+            th:value="@{/api/notifications/}">
+
+    </div>
+
+
+        <!-- Menu -->
+        <nav class="sidebar-menu">
+
+            <!-- Tổng quan -->
+            <a th:href="@{/}"
+               class="menu-item"
+               th:classappend="${currentPage == 'home' ? ' active' : ''}">
+
+                <span class="menu-icon">⌂</span>
+                <span>Tổng quan</span>
+
+            </a>
+
+
+            <!-- Giao dịch -->
+            <a th:href="@{/transactions}"
+               class="menu-item"
+               th:classappend="${currentPage == 'transactions' ? ' active' : ''}">
+
+                <span class="menu-icon">↕</span>
+                <span>Giao dịch</span>
+
+            </a>
+
+
+            <!-- Ngân sách -->
+            <a th:href="@{/budgets}"
+               class="menu-item"
+               th:classappend="${currentPage == 'budget' ? ' active' : ''}">
+
+                <span class="menu-icon">▣</span>
+                <span>Ngân sách</span>
+
+            </a>
+
+            <!-- Khoản nợ -->
+            <a th:href="@{/debts}"
+            class="menu-item"
+            th:classappend="${currentPage == 'debts' ? ' active' : ''}">
+
+                <span class="menu-icon">$</span>
+                <span>Khoản nợ</span>
+
+            </a>
+
+
+            <!-- Mục tiêu -->
+            <a th:href="@{/saving-goals}"
+               class="menu-item"
+               th:classappend="${currentPage == 'saving-goals' ? ' active' : ''}">
+
+                <span class="menu-icon">◎</span>
+                <span>Mục tiêu</span>
+
+            </a>
+
+
+            <!-- Phân tích -->
+            <a th:href="@{/statistics}" class="menu-item"
+            th:classappend="${currentPage == 'statistics' ? ' active' : ''}">
+
+                <span class="menu-icon">▥</span>
+                <span>Thống kê</span>
+
+            </a>
+
+            <!-- Chatbot AI -->
+            <a th:href="@{/chatbot}"
+            class="menu-item"
+            th:classappend="${currentPage == 'chatbot' ? ' active' : ''}">
+
+                <span class="menu-icon">🤖</span>
+                <span>Chatbot AI</span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- ================= BOTTOM ================= -->
+        <div class="sidebar-bottom">
+
+            <!-- Cài đặt -->
+            <a th:href="@{/settings}"
+       class="menu-item"
+       th:classappend="${activeMenu == 'settings'} ? ' active' : ''">
+
+                <span class="menu-icon">⚙</span>
+                <span>Cài đặt</span>
+
+            </a>
+
+
+            <!-- USER -->
+            <div class="user-box">
+
+                <div class="user-avatar">
+
+                    <img th:src="${user.avatar == 'default_avatar.png'
+                            ? '/uploads/avatar/default_avatar.png'
+                            : '/uploads/avatars/' + user.avatar}"
+                         alt="Avatar">
+
+                </div>
+
+
+                <div class="user-info">
+
+                    <strong th:text="${user.displayName}">
+                        Người dùng
+                    </strong>
+
+                    <span>Tài khoản của tôi</span>
+
+                </div>
+
+
+                <button type="button"
+                        class="user-more"
+                        onclick="toggleUserMenu()">
+
+                    ⋮
+
+                </button>
+
+
+                <!-- User menu -->
+                <div class="user-menu"
+                     id="userMenu">
+
+                    <form th:action="@{/logout}"
+                          method="post">
+
+                        <button type="submit"
+                                class="logout-button">
+
+                            <span>↪</span>
+                            <span>Đăng xuất</span>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================= USER MENU JS ================= -->
+
+<script>
+
+    
+// ================= USER MENU =================
+
+function toggleUserMenu() {
+    const menu = document.getElementById("userMenu");
+    const notificationMenu = document.getElementById("notificationMenu");
+
+    menu.classList.toggle("show");
+    notificationMenu.classList.remove("show");
+}
+
+
+// ================= NOTIFICATION MENU =================
+
+function toggleNotificationMenu(event) {
+    event.stopPropagation();
+
+    const menu = document.getElementById("notificationMenu");
+    const userMenu = document.getElementById("userMenu");
+
+    userMenu.classList.remove("show");
+    menu.classList.toggle("show");
+}
+
+
+// ================= MARK AS READ =================
+
+async function markNotificationAsRead(button) {
+
+    const notificationId = button.dataset.notificationId;
+
+    const csrfToken = document.getElementById("notificationCsrfToken");
+    const csrfHeader = document.getElementById("notificationCsrfHeader");
+    const apiBase = document.getElementById("notificationApiBase");
+
+    const headers = {};
+
+    if (csrfToken && csrfHeader) {
+        headers[csrfHeader.value] = csrfToken.value;
+    }
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            `${apiBase.value}${notificationId}/read`,
+            {
+                method: "PUT",
+                headers: headers,
+                credentials: "same-origin"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Không thể cập nhật thông báo.");
+        }
+
+        const item = button.closest(".notification-item");
+
+        item.classList.remove("unread");
+        item.classList.add("read");
+
+        const dot = item.querySelector(".notification-unread-dot");
+        if (dot) dot.remove();
+
+        button.remove();
+
+        const footer = item.querySelector(".notification-item-footer");
+
+        // Hiển thị trạng thái đã đọc
+        const readLabel = document.createElement("span");
+        readLabel.textContent = "Đã đọc";
+        footer.appendChild(readLabel);
+
+        // Thêm nút xóa sau khi đánh dấu đã đọc
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "notification-delete";
+        deleteButton.dataset.notificationId = notificationId;
+        deleteButton.textContent = "Xóa";
+
+        deleteButton.addEventListener("click", function () {
+            deleteNotification(deleteButton);
+        });
+
+        footer.appendChild(deleteButton);
+
+        // Cập nhật số thông báo chưa đọc
+        const badge = document.querySelector(".notification-badge");
+
+        if (badge && badge.textContent.trim() !== "99+") {
+
+            let count = parseInt(badge.textContent, 10);
+
+            count--;
+
+            if (count <= 0) {
+                badge.remove();
+            } else {
+                badge.textContent = count;
+            }
+        }
+
+    } catch (error) {
+
+        button.disabled = false;
+
+        alert("Không thể đánh dấu thông báo đã đọc. Vui lòng thử lại.");
+
+        console.error(error);
+    }
+}
+
+
+// ================= UPDATE EMPTY STATE =================
+
+function updateNotificationEmptyState() {
+
+    const menu = document.getElementById("notificationMenu");
+    const list = menu.querySelector(".notification-list");
+
+    // Vẫn còn thông báo
+    if (list && list.querySelector(".notification-item")) {
+        return;
+    }
+
+    // Không còn thông báo
+    if (list) {
+        list.remove();
+    }
+
+    if (!menu.querySelector(".notification-empty")) {
+
+        const empty = document.createElement("div");
+        empty.className = "notification-empty";
+
+        const icon = document.createElement("span");
+        icon.textContent = "🔔";
+
+        const message = document.createElement("p");
+        message.textContent = "Chưa có thông báo nào.";
+
+        empty.appendChild(icon);
+        empty.appendChild(message);
+
+        menu.appendChild(empty);
+    }
+}
+
+
+// ================= DELETE ONE READ NOTIFICATION =================
+
+async function deleteNotification(button) {
+
+    const notificationId = button.dataset.notificationId;
+
+    const csrfToken = document.getElementById("notificationCsrfToken");
+    const csrfHeader = document.getElementById("notificationCsrfHeader");
+    const apiBase = document.getElementById("notificationApiBase");
+
+    const headers = {};
+
+    if (csrfToken && csrfHeader) {
+        headers[csrfHeader.value] = csrfToken.value;
+    }
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            `${apiBase.value}${notificationId}`,
+            {
+                method: "DELETE",
+                headers: headers,
+                credentials: "same-origin"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Không thể xóa thông báo.");
+        }
+
+        const item = button.closest(".notification-item");
+        item.remove();
+
+        updateNotificationEmptyState();
+
+    } catch (error) {
+
+        button.disabled = false;
+
+        alert("Không thể xóa thông báo. Vui lòng thử lại.");
+
+        console.error(error);
+    }
+}
+
+
+// ================= DELETE ALL READ NOTIFICATIONS =================
+
+async function deleteAllReadNotifications() {
+
+    const confirmed = confirm(
+        "Bạn có chắc chắn muốn xóa tất cả thông báo đã đọc không?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const csrfToken = document.getElementById("notificationCsrfToken");
+    const csrfHeader = document.getElementById("notificationCsrfHeader");
+    const apiBase = document.getElementById("notificationApiBase");
+
+    const headers = {};
+
+    if (csrfToken && csrfHeader) {
+        headers[csrfHeader.value] = csrfToken.value;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${apiBase.value}read`,
+            {
+                method: "DELETE",
+                headers: headers,
+                credentials: "same-origin"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Không thể xóa thông báo.");
+        }
+
+        const result = await response.json();
+
+        // Chỉ xóa những thông báo đã đọc trên giao diện
+        const list = document.querySelector(".notification-list");
+
+        if (list) {
+            list.querySelectorAll(".notification-item.read")
+                .forEach(item => item.remove());
+        }
+
+        updateNotificationEmptyState();
+
+        alert(`Đã xóa ${result.deletedCount} thông báo đã đọc.`);
+
+    } catch (error) {
+
+        alert("Không thể xóa thông báo. Vui lòng thử lại.");
+
+        console.error(error);
+    }
+}
+
+
+
+// ================= CLOSE MENUS =================
+
+document.addEventListener("click", function (event) {
+
+    const userBox = document.querySelector(".user-box");
+    const userMenu = document.getElementById("userMenu");
+
+    const notificationBox = document.querySelector(".notification-wrapper");
+    const notificationMenu = document.getElementById("notificationMenu");
+
+    // Đóng user menu khi click bên ngoài
+    if (userBox && !userBox.contains(event.target)) {
+        userMenu.classList.remove("show");
+    }
+
+    // Đóng notification menu khi click bên ngoài
+    if (notificationBox && !notificationBox.contains(event.target)) {
+        notificationMenu.classList.remove("show");
+    }
+
+});
+
+
+// ================= SWITCH NOTIFICATION TAB =================
+
+function switchNotificationTab(type) {
+
+    const userTab = document.getElementById("userNotificationTab");
+    const adminTab = document.getElementById("adminNotificationTab");
+
+    const userPanel = document.getElementById("userNotificationPanel");
+    const adminPanel = document.getElementById("adminNotificationPanel");
+
+    if (type === "user") {
+
+        userTab.classList.add("active");
+        adminTab.classList.remove("active");
+
+        userPanel.classList.add("active");
+        adminPanel.classList.remove("active");
+
+    } else {
+
+        adminTab.classList.add("active");
+        userTab.classList.remove("active");
+
+        adminPanel.classList.add("active");
+        userPanel.classList.remove("active");
+
+    }
+}
+
+
+</script>
+
+</div>
+
+</html>

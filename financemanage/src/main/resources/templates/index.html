@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FinanceManage</title>
+
+    <link rel="stylesheet" th:href="@{/css/index_style.css}">
+    <link rel="stylesheet"
+          th:href="@{/css/navbar_style.css}">
+</head>
+
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="main-content">
+
+        <div class="content-container">
+
+            <!-- Page header -->
+            <div class="page-header">
+
+                <div>
+                    <h1>Ví của tôi</h1>
+
+                    <p>
+                        Quản lý các tài khoản và số tiền bạn đang có
+                    </p>
+                </div>
+
+                <a th:href="@{/wallets/create}"
+                class="btn-primary">
+
+                    + Thêm ví
+                </a>
+
+            </div>
+            <!-- ================= FLASH MESSAGE ================= -->
+
+            <div th:if="${successMessage}"
+                class="wallet-alert wallet-alert-success"
+                th:text="${successMessage}">
+            </div>
+
+            <div th:if="${errorMessage}"
+                class="wallet-alert wallet-alert-error"
+                th:text="${errorMessage}">
+            </div>
+
+
+            <!-- ================= TOTAL BALANCE ================= -->
+            <section class="total-balance">
+
+                <div class="balance-label">
+                    Tổng số dư
+                </div>
+
+                <div class="balance-value"
+                    th:text="${#numbers.formatDecimal(
+                            totalBalance,
+                            0,
+                            'COMMA',
+                            0,
+                            'POINT'
+                        ) + ' ₫'}">
+
+                    0 ₫
+                </div>
+
+                <div class="balance-description">
+                    Tổng số tiền trong tất cả các ví
+                </div>
+
+            </section>
+
+
+            <!-- ================= WALLET HEADER ================= -->
+            <div class="section-header">
+
+                <div class="section-title">
+                    Các ví của bạn
+
+                   <span class="wallet-count"
+                    th:text="${wallets.size() + ' ví'}">
+
+                        0 ví
+
+                    </span>
+                </div>
+
+            </div>
+            <!-- ================= WALLET CARDS ================= -->
+            <section class="wallet-grid">
+
+                <!-- Wallet card -->
+                <div class="wallet-card"
+                    th:each="wallet : ${wallets}">
+
+                    <!-- Top -->
+                    <div class="wallet-top">
+
+                        <!-- Icon -->
+                        <div class="wallet-icon"
+                            th:classappend="${wallet.type == 'CASH'
+                                ? 'cash-icon'
+                                : wallet.type == 'BANK'
+                                ? 'bank-icon'
+                                : wallet.type == 'E_WALLET'
+                                ? 'ewallet-icon'
+                                : 'other-icon'}">
+
+                            <span th:text="${wallet.type == 'CASH'
+                                ? '💵'
+                                : wallet.type == 'BANK'
+                                ? '🏦'
+                                : wallet.type == 'E_WALLET'
+                                ? '📱'
+                                : '🛡️'}">
+                                💵
+                            </span>
+
+                        </div>
+
+
+                        <!-- More button -->
+                        <div class="wallet-menu-container">
+
+                            <button type="button"
+                                    class="more-button"
+                                    onclick="toggleWalletMenu(this)">
+                                ⋮
+                            </button>
+
+                            <!-- Dropdown -->
+                            <div class="wallet-menu">
+
+                                <!-- Edit -->
+                               <a th:href="@{/wallets/edit/{id}(id=${wallet.id})}"
+                                class="edit-wallet-button">
+
+                                    ✎ Sửa
+
+                                </a>
+
+
+                                <!-- Delete -->
+                                <form th:action="@{/wallets/delete/{id}(id=${wallet.id})}"
+                                    method="post">
+
+                                     <input type="hidden"
+                                    th:name="${_csrf.parameterName}"
+                                    th:value="${_csrf.token}">
+                                    <button type="submit"
+                                            onclick="return confirm('Bạn có chắc muốn xóa ví này không?');">
+
+                                        🗑 Xóa
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Wallet type -->
+                    <div class="wallet-type"
+                        th:text="${wallet.type == 'CASH'
+                            ? 'TIỀN MẶT'
+                            : wallet.type == 'BANK'
+                            ? 'NGÂN HÀNG'
+                            : wallet.type == 'E_WALLET'
+                            ? 'VÍ ĐIỆN TỬ'
+                            : 'KHÁC'}">
+
+                        TIỀN MẶT
+
+                    </div>
+
+
+                    <!-- Wallet name -->
+                    <h3 th:text="${wallet.name}">
+                        Ví tiền mặt
+                    </h3>
+
+
+                    <!-- Balance -->
+                    <div class="wallet-balance"
+                        th:text="${#numbers.formatDecimal(
+                            wallet.balance,
+                            0,
+                            'COMMA',
+                            0,
+                            'POINT'
+                        ) + ' ₫'}">
+
+                        0 ₫
+
+                    </div>
+
+
+                    <!-- Description -->
+                    <p class="wallet-description"
+                    th:text="${wallet.description}">
+
+                        Mô tả ví
+
+                    </p>
+
+                </div>
+
+
+                <!-- ================= ADD WALLET ================= -->
+                <a th:href="@{/wallets/create}"
+                    class="add-wallet-card">
+
+                    <div class="add-wallet-icon">
+                        +
+                    </div>
+
+                    <h3>
+                        Thêm ví mới
+                    </h3>
+
+                    <p>
+                        Tạo tài khoản hoặc ví mới
+                    </p>
+
+                </a>
+
+            </section>
+
+           
+
+        </div>
+
+    </main>
+
+    <div th:replace="~{fragments/wallet_modal :: walletModal}"></div>
+
+    <script th:src="@{/js/wallet.js}"></script>
+    <script th:src="@{/js/money_format.js}"></script>
+</body>
+</html>

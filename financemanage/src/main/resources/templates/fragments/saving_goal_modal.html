@@ -1,0 +1,674 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     th:fragment="savingGoalModal">
+
+    <!-- =========================================
+         MODAL CHUNG: TẠO / SỬA / GÓP TIỀN
+    ========================================== -->
+    <div class="goal-modal-overlay"
+         id="goalModal"
+         th:classappend="${modalMode == 'create'
+             or modalMode == 'edit'
+             or modalMode == 'contribute'
+             ? ' show'
+             : ''}">
+
+        <div class="goal-modal"
+             role="dialog"
+             aria-modal="true">
+
+            <!-- =====================================
+                 HEADER
+            ====================================== -->
+            <div class="goal-modal-header">
+
+                <div>
+                    <span class="goal-eyebrow"
+                          th:if="${modalMode == 'create'}">
+                        BẮT ĐẦU KẾ HOẠCH
+                    </span>
+
+                    <span class="goal-eyebrow"
+                          th:if="${modalMode == 'edit'}">
+                        QUẢN LÝ MỤC TIÊU
+                    </span>
+
+                    <span class="goal-eyebrow"
+                          th:if="${modalMode == 'contribute'}">
+                        TÍCH LŨY TÀI CHÍNH
+                    </span>
+
+                    <h2 id="createGoalTitle"
+                        th:if="${modalMode == 'create'}">
+                        Tạo mục tiêu mới
+                    </h2>
+
+                    <h2 id="editGoalTitle"
+                        th:if="${modalMode == 'edit'}">
+                        Sửa thông tin mục tiêu
+                    </h2>
+
+                    <h2 id="contributeGoalTitle"
+                        th:if="${modalMode == 'contribute'}">
+                        Góp tiền vào mục tiêu
+                    </h2>
+
+                    <p th:if="${modalMode == 'create'}">
+                        Đặt mục tiêu rõ ràng để chủ động quản lý tài chính.
+                    </p>
+
+                    <p th:if="${modalMode == 'edit'}">
+                        Cập nhật thông tin cơ bản của mục tiêu.
+                    </p>
+
+                    <p th:if="${modalMode == 'contribute'}">
+                        Chọn ví nguồn và số tiền bạn muốn tích lũy.
+                    </p>
+                </div>
+
+                <a th:href="@{/saving-goals}"
+                   class="goal-modal-close"
+                   aria-label="Đóng">
+                    ×
+                </a>
+
+            </div>
+
+            <!-- =====================================
+                 THÔNG BÁO LỖI
+            ====================================== -->
+            <div class="goal-form-error"
+                 th:if="${goalError != null}"
+                 th:text="${goalError}">
+                Có lỗi xảy ra.
+            </div>
+
+
+            <!-- =====================================
+                 1. FORM TẠO MỤC TIÊU
+            ====================================== -->
+            <form th:if="${modalMode == 'create'}"
+                  th:action="@{/saving-goals/create}"
+                  method="post"
+                  class="goal-form">
+
+                <!-- CSRF -->
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <!-- TÊN MỤC TIÊU -->
+                <div class="goal-form-group">
+
+                    <label for="createGoalName">
+                        Tên mục tiêu <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="createGoalName"
+                           name="name"
+                           maxlength="150"
+                           placeholder="Ví dụ: Mua laptop mới"
+                           th:value="${goal != null ? goal.name : ''}"
+                           required>
+                </div>
+
+                <!-- LOẠI MỤC TIÊU -->
+                <div class="goal-form-group">
+
+                    <label for="createGoalType">
+                        Loại mục tiêu <span class="required">*</span>
+                    </label>
+
+                    <select id="createGoalType"
+                            name="goalType"
+                            required>
+
+                        <option value="SAVING"
+                                th:selected="${goal == null
+                                    or goal.goalType == 'SAVING'}">
+                            Tiết kiệm — Tích lũy tài chính
+                        </option>
+
+                        <option value="PURCHASE"
+                                th:selected="${goal != null
+                                    and goal.goalType == 'PURCHASE'}">
+                            Mua sắm — Dành tiền mua một món đồ
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- SỐ TIỀN MỤC TIÊU TRANG TẠO-->
+                <div class="goal-form-group">
+
+                    <label for="createTargetAmountDisplay">
+                        Số tiền mục tiêu <span class="required">*</span>
+                    </label>
+
+                    <div class="goal-input-money">
+
+                        <!-- Input hiển thị đã định dạng -->
+                        <input type="text"
+                            id="createTargetAmountDisplay"
+                            inputmode="numeric"
+                            placeholder="Ví dụ: 20.000.000"
+                            required>
+
+                        <!-- Input thực tế gửi Backend -->
+                        <input type="hidden"
+                            id="createTargetAmount"
+                            name="targetAmount"
+                            th:value="${goal != null
+                                ? goal.targetAmount : ''}">
+
+                        <span>₫</span>
+                    </div>
+
+                    <small>
+                        Tổng số tiền bạn muốn tích lũy.
+                    </small>
+                </div>
+                
+
+                <!-- NGÀY BẮT ĐẦU / HẠN HOÀN THÀNH -->
+                <div class="goal-form-row">
+
+                    <div class="goal-form-group">
+
+                        <label for="createStartDate">
+                            Ngày bắt đầu <span class="required">*</span>
+                        </label>
+
+                        <input type="date"
+                               id="createStartDate"
+                               name="startDate"
+                               th:value="${goal != null
+                                   ? goal.startDate : ''}"
+                               required>
+                    </div>
+
+                    <div class="goal-form-group">
+
+                        <label for="createDeadline">
+                            Hạn hoàn thành <span class="required">*</span>
+                        </label>
+
+                        <input type="date"
+                               id="createDeadline"
+                               name="deadline"
+                               th:value="${goal != null
+                                   ? goal.deadline : ''}"
+                               required>
+                    </div>
+
+                </div>
+
+                <!-- CHU KỲ TIẾT KIỆM -->
+                <div class="goal-form-group">
+
+                    <label for="createFrequency">
+                        Chu kỳ tiết kiệm <span class="required">*</span>
+                    </label>
+
+                    <select id="createFrequency"
+                            name="frequency"
+                            required>
+
+                        <option value="DAILY"
+                                th:selected="${goal != null
+                                    and goal.frequency == 'DAILY'}">
+                            Hằng ngày
+                        </option>
+
+                        <option value="WEEKLY"
+                                th:selected="${goal != null
+                                    and goal.frequency == 'WEEKLY'}">
+                            Hằng tuần
+                        </option>
+
+                        <option value="MONTHLY"
+                                th:selected="${goal == null
+                                    or goal.frequency == 'MONTHLY'}">
+                            Hằng tháng
+                        </option>
+
+                    </select>
+
+                    <small>
+                        Số tiền dự kiến mỗi kỳ sẽ được hệ thống tự tính.
+                    </small>
+                </div>
+
+                <!-- MÔ TẢ -->
+                <div class="goal-form-group">
+
+                    <label for="createGoalDescription">
+                        Mô tả
+                    </label>
+
+                    <textarea id="createGoalDescription"
+                              name="description"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="Ghi chú thêm về mục tiêu..."
+                              th:text="${goal != null
+                                  ? goal.description : ''}"></textarea>
+                </div>
+
+                <!-- LƯU Ý -->
+                <div class="goal-form-note">
+
+                    <span>ⓘ</span>
+
+                    <p>
+                        Tạo mục tiêu chỉ lập kế hoạch, không tự động trừ tiền
+                        trong ví. Bạn có thể chủ động góp tiền sau khi tạo.
+                    </p>
+                </div>
+
+                <!-- NÚT THAO TÁC -->
+                <div class="goal-modal-actions">
+
+                    <a th:href="@{/saving-goals}"
+                       class="goal-btn goal-btn-secondary">
+                        Hủy
+                    </a>
+
+                    <button type="submit"
+                            class="goal-btn goal-btn-primary">
+                        Tạo mục tiêu
+                    </button>
+
+                </div>
+
+            </form>
+
+
+         <!-- =====================================
+            FORM SỬA MỤC TIÊU
+        ====================================== -->
+        <form th:if="${modalMode == 'edit'}"
+            th:action="@{/saving-goals/edit/{id}(id=${goal.id})}"
+            method="post"
+            class="goal-form">
+
+            <input type="hidden"
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}">
+
+            <!-- TÊN MỤC TIÊU -->
+            <div class="goal-form-group">
+                <label for="editGoalName">
+                    Tên mục tiêu <span class="required">*</span>
+                </label>
+
+                <input type="text"
+                    id="editGoalName"
+                    name="name"
+                    maxlength="150"
+                    th:value="${goal.name}"
+                    required>
+            </div>
+
+            <!-- LOẠI MỤC TIÊU -->
+            <div class="goal-form-group">
+                <label for="editGoalType">
+                    Loại mục tiêu <span class="required">*</span>
+                </label>
+
+                <select id="editGoalType"
+                        name="goalType"
+                        required>
+
+                    <option value="SAVING"
+                            th:selected="${goal.goalType == 'SAVING'}">
+                        Tiết kiệm — Tích lũy tài chính
+                    </option>
+
+                    <option value="PURCHASE"
+                            th:selected="${goal.goalType == 'PURCHASE'}">
+                        Mua sắm — Dành tiền mua một món đồ
+                    </option>
+
+                </select>
+            </div>
+
+           <!-- SỐ TIỀN MỤC TIÊU TRANG SỬA-->
+            <div class="goal-form-group">
+
+                <label for="editTargetAmountDisplay">
+                    Số tiền mục tiêu <span class="required">*</span>
+                </label>
+
+                <div class="goal-input-money">
+
+                    <!-- Input hiển thị đã định dạng -->
+                    <input type="text"
+                        id="editTargetAmountDisplay"
+                        inputmode="numeric"
+                        placeholder="Nhập số tiền mục tiêu"
+                        required>
+
+                    <!-- Input thực tế gửi Backend -->
+                    <input type="hidden"
+                        id="editTargetAmount"
+                        name="targetAmount"
+                        th:value="${goal.targetAmount}">
+
+                    <span>₫</span>
+                </div>
+            </div>
+
+            <!-- NGÀY BẮT ĐẦU VÀ HẠN HOÀN THÀNH -->
+            <div class="goal-form-row">
+
+                <div class="goal-form-group">
+                    <label for="editStartDate">
+                        Ngày bắt đầu <span class="required">*</span>
+                    </label>
+
+                    <input type="date"
+                        id="editStartDate"
+                        name="startDate"
+                        th:value="${goal.startDate}"
+                        required>
+                </div>
+
+                <div class="goal-form-group">
+                    <label for="editDeadline">
+                        Hạn hoàn thành <span class="required">*</span>
+                    </label>
+
+                    <input type="date"
+                        id="editDeadline"
+                        name="deadline"
+                        th:value="${goal.deadline}"
+                        required>
+                </div>
+
+            </div>
+
+            <!-- CHU KỲ TIẾT KIỆM -->
+            <div class="goal-form-group">
+                <label for="editFrequency">
+                    Chu kỳ tiết kiệm <span class="required">*</span>
+                </label>
+
+                <select id="editFrequency"
+                        name="frequency"
+                        required>
+
+                    <option value="DAILY"
+                            th:selected="${goal.frequency == 'DAILY'}">
+                        Hằng ngày
+                    </option>
+
+                    <option value="WEEKLY"
+                            th:selected="${goal.frequency == 'WEEKLY'}">
+                        Hằng tuần
+                    </option>
+
+                    <option value="MONTHLY"
+                            th:selected="${goal.frequency == 'MONTHLY'}">
+                        Hằng tháng
+                    </option>
+
+                </select>
+
+                <small>
+                    Số tiền kế hoạch mỗi kỳ sẽ được tính lại dựa trên mục tiêu,
+                    thời gian và chu kỳ mới.
+                </small>
+            </div>
+
+            <!-- MÔ TẢ -->
+            <div class="goal-form-group">
+                <label for="editGoalDescription">
+                    Mô tả
+                </label>
+
+                <textarea id="editGoalDescription"
+                        name="description"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Ghi chú thêm về mục tiêu..."
+                        th:text="${goal.description}"></textarea>
+            </div>
+
+            <!-- LƯU Ý -->
+            <div class="goal-form-note">
+                <span>ⓘ</span>
+
+                <p>
+                    Khi thay đổi thời gian hoặc chu kỳ tiết kiệm,
+                    hệ thống cần cập nhật số tiền dự kiến mỗi kỳ
+                    và ghi nhận lịch sử thay đổi kế hoạch.
+                </p>
+            </div>
+
+            <!-- NÚT THAO TÁC -->
+            <div class="goal-modal-actions">
+
+                <a th:href="@{/saving-goals}"
+                class="goal-btn goal-btn-secondary">
+                    Hủy
+                </a>
+
+                <button type="submit"
+                        class="goal-btn goal-btn-primary">
+                    Lưu thay đổi
+                </button>
+
+            </div>
+
+        </form>
+
+
+            <!-- =====================================
+                 3. FORM GÓP TIỀN VÀO MỤC TIÊU
+            ====================================== -->
+            <form th:if="${modalMode == 'contribute'}"
+                  th:action="@{/saving-goals/{id}/contribute(id=${goal.id})}"
+                  method="post"
+                  class="goal-form">
+
+                <!-- CSRF -->
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <!-- THÔNG TIN MỤC TIÊU -->
+                <div class="goal-plan-box">
+
+                    <div>
+                        <span>Mục tiêu</span>
+
+                        <strong th:text="${goal.name}">
+                            Mua laptop mới
+                        </strong>
+                    </div>
+
+                </div>
+
+                <!-- SỐ TIỀN MỤC TIÊU -->
+                <div class="goal-target">
+
+                    <span>Số tiền mục tiêu</span>
+
+                    <strong th:text="${#numbers.formatDecimal(
+                        goal.targetAmount,
+                        0,
+                        'COMMA',
+                        0,
+                        'POINT'
+                    ) + ' ₫'}">
+                        20.000.000 ₫
+                    </strong>
+
+                </div>
+
+                <!-- ĐÃ TÍCH LŨY / CÒN THIẾU -->
+                <div class="goal-amount-grid">
+
+                    <div>
+                        <span>Đã tích lũy</span>
+
+                        <strong class="goal-current"
+                                th:text="${#numbers.formatDecimal(
+                                    currentAmount != null
+                                        ? currentAmount : 0,
+                                    0,
+                                    'COMMA',
+                                    0,
+                                    'POINT'
+                                ) + ' ₫'}">
+                            0 ₫
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Còn thiếu</span>
+
+                        <strong th:text="${#numbers.formatDecimal(
+                            remainingAmount != null
+                                ? remainingAmount : goal.targetAmount,
+                            0,
+                            'COMMA',
+                            0,
+                            'POINT'
+                        ) + ' ₫'}">
+                            20.000.000 ₫
+                        </strong>
+                    </div>
+
+                </div>
+
+                <!-- CHỌN VÍ NGUỒN -->
+                <div class="goal-form-group">
+
+                    <label for="contributionWallet">
+                        Ví nguồn <span class="required">*</span>
+                    </label>
+
+                    <select id="contributionWallet"
+                            name="walletId"
+                            required>
+
+                        <option value="">
+                            -- Chọn ví muốn góp tiền --
+                        </option>
+
+                        <option th:each="wallet : ${wallets}"
+                                th:value="${wallet.id}"
+                                th:selected="${walletId != null
+                                    and walletId == wallet.id}"
+                                th:text="${wallet.name}">
+                            Ví tiền mặt
+                        </option>
+
+                    </select>
+
+                    <small th:if="${wallets == null
+                                   or #lists.isEmpty(wallets)}">
+                        Bạn chưa có ví nào. Hãy tạo ví trước khi góp tiền.
+                    </small>
+
+                </div>
+
+                <!-- SỐ TIỀN GÓP -->
+                <div class="goal-form-group">
+
+                    <label for="contributionAmountDisplay">
+                        Số tiền góp <span class="required">*</span>
+                    </label>
+
+                    <div class="goal-input-money">
+
+                        <!-- Input hiển thị đã định dạng -->
+                        <input type="text"
+                            id="contributionAmountDisplay"
+                            inputmode="numeric"
+                            placeholder="Nhập số tiền muốn góp"
+                            required>
+
+                        <!-- Input thực tế gửi Backend -->
+                        <input type="hidden"
+                            id="contributionAmount"
+                            name="amount"
+                            th:value="${amount}">
+
+                        <span>₫</span>
+                    </div>
+
+                    <small>
+                        Số tiền sẽ được trừ khỏi ví bạn chọn sau khi xác nhận.
+                    </small>
+                </div>
+
+                <!-- NGÀY GÓP -->
+                <div class="goal-form-group">
+
+                    <label for="contributionDate">
+                        Ngày góp tiền <span class="required">*</span>
+                    </label>
+
+                    <input type="date"
+                           id="contributionDate"
+                           name="contributionDate"
+                           th:value="${contributionDate}"
+                           required>
+
+                </div>
+
+                <!-- GHI CHÚ -->
+                <div class="goal-form-group">
+
+                    <label for="contributionNote">
+                        Ghi chú
+                    </label>
+
+                    <textarea id="contributionNote"
+                              name="note"
+                              rows="3"
+                              maxlength="255"
+                              placeholder="Ví dụ: Góp tiền tiết kiệm tháng này..."
+                              th:text="${note}"></textarea>
+
+                </div>
+
+                <!-- LƯU Ý -->
+                <div class="goal-form-note">
+
+                    <span>ⓘ</span>
+
+                    <p>
+                        Hệ thống sẽ kiểm tra số dư ví trước khi ghi nhận.
+                        Khi góp tiền thành công, số dư ví và tiến độ mục tiêu
+                        sẽ được cập nhật.
+                    </p>
+
+                </div>
+
+                <!-- NÚT THAO TÁC -->
+                <div class="goal-modal-actions">
+
+                    <a th:href="@{/saving-goals}"
+                       class="goal-btn goal-btn-secondary">
+                        Hủy
+                    </a>
+
+                    <button type="submit"
+                            class="goal-btn goal-btn-primary"
+                            th:disabled="${wallets == null
+                                or #lists.isEmpty(wallets)}">
+                        Xác nhận góp tiền
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

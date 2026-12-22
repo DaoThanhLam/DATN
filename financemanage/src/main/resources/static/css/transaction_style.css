@@ -1,0 +1,1325 @@
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+
+    background: #f5f7fb;
+
+    color: #1e293b;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.transaction-page {
+    min-height: 100vh;
+
+    margin-left: 288px;
+
+    width: calc(100% - 288px);
+
+    padding: 32px 40px;
+
+    overflow-x: hidden;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.page-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 28px;
+}
+
+.header-left h1 {
+
+    font-size: 27px;
+
+    line-height: 1.3;
+
+    margin-bottom: 7px;
+
+    color: #1e293b;
+}
+
+.header-left p {
+
+    color: #64748b;
+
+    font-size: 14px;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   PRIMARY BUTTON
+========================================================= */
+
+.btn-primary {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 11px 17px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #6366f1;
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition: 0.2s;
+}
+
+.btn-primary:hover {
+
+    background: #4f46e5;
+
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.transaction-content {
+    width: 100%;
+}
+
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.transaction-card {
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   TRANSACTION COUNT
+========================================================= */
+
+.transaction-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 5px 10px;
+    border-radius: 20px;
+
+    background: #eff6ff;
+    color: #2563eb;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.table-wrapper {
+
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+table {
+
+    width: 100%;
+
+    min-width: 1100px;
+
+    border-collapse: collapse;
+}
+
+thead {
+
+    background: #f8fafc;
+}
+
+th {
+
+    padding: 14px 18px;
+
+    text-align: left;
+
+    color: #64748b;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.3px;
+
+    white-space: nowrap;
+}
+
+td {
+
+    padding: 15px 18px;
+
+    border-top: 1px solid #f1f5f9;
+
+    font-size: 14px;
+
+    vertical-align: middle;
+
+    color: #334155;
+}
+
+.transaction-row {
+
+    transition: background 0.15s ease;
+}
+
+.transaction-row:hover {
+
+    background: #fafbff;
+}
+
+
+/* =========================================================
+   DATE
+========================================================= */
+
+.transaction-date {
+
+    color: #475569;
+
+    font-size: 13px;
+
+    font-weight: 500;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   CATEGORY
+========================================================= */
+
+.category-info {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 170px;
+}
+
+.category-icon {
+
+    width: 40px;
+
+    height: 40px;
+
+    min-width: 40px;
+
+    border-radius: 9px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    overflow: hidden;
+
+    font-size: 17px;
+}
+
+.category-icon img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    display: block;
+}
+
+.category-name {
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: #1e293b;
+}
+
+
+/* =========================================================
+   WALLET
+========================================================= */
+
+.wallet-info {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    white-space: nowrap;
+
+    color: #475569;
+}
+
+.wallet-icon {
+
+    font-size: 16px;
+}
+
+
+/* =========================================================
+   TYPE
+========================================================= */
+
+.type-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 5px 9px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.type-badge.expense {
+
+    background: #fef2f2;
+
+    color: #dc2626;
+}
+
+.type-badge.income {
+
+    background: #ecfdf5;
+
+    color: #059669;
+}
+
+
+/* =========================================================
+   AMOUNT
+========================================================= */
+
+.transaction-amount {
+
+    font-weight: 700;
+
+    font-size: 14px;
+
+    white-space: nowrap;
+}
+
+.expense-amount {
+
+    color: #dc2626;
+}
+
+.income-amount {
+
+    color: #059669;
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+.description {
+
+    display: block;
+
+    max-width: 220px;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    color: #475569;
+}
+
+.empty-description {
+
+    color: #94a3b8;
+
+    font-style: italic;
+}
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.action-buttons {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    white-space: nowrap;
+}
+
+.action-buttons form {
+
+    margin: 0;
+}
+
+
+/* GENERAL ACTION BUTTON */
+
+.action-button {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 7px 10px;
+
+    border: none;
+
+    border-radius: 7px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+
+/* EDIT */
+
+.action-button.edit {
+
+    background: #eef2ff;
+
+    color: #4f46e5;
+}
+
+.action-button.edit:hover {
+
+    background: #e0e7ff;
+}
+
+
+/* DELETE */
+
+.action-button.delete {
+
+    background: #fef2f2;
+
+    color: #dc2626;
+}
+
+.action-button.delete:hover {
+
+    background: #fee2e2;
+}
+
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.empty-state {
+
+    padding: 70px 20px;
+
+    text-align: center;
+}
+
+.empty-icon {
+
+    font-size: 45px;
+
+    margin-bottom: 14px;
+}
+
+.empty-state h3 {
+
+    margin-bottom: 7px;
+
+    color: #334155;
+
+    font-size: 17px;
+}
+
+.empty-state p {
+
+    margin-bottom: 20px;
+
+    color: #94a3b8;
+
+    font-size: 14px;
+}
+
+
+/* EMPTY BUTTON */
+
+.empty-button {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 6px;
+
+    padding: 10px 16px;
+
+    border-radius: 8px;
+
+    background: #6366f1;
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    transition: 0.2s;
+}
+
+.empty-button:hover {
+
+    background: #4f46e5;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 800px) {
+
+    .transaction-page {
+
+        margin-left: 0;
+
+        width: 100%;
+
+        padding: 24px;
+    }
+
+    .page-header {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .btn-primary {
+
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 500px) {
+
+    .transaction-page {
+
+        margin-left: 0;
+
+        width: 100%;
+
+        padding: 16px;
+    }
+
+    .header-left h1 {
+
+        font-size: 23px;
+    }
+
+    .transaction-card {
+
+        border-radius: 10px;
+    }
+
+}
+/* =========================================================
+   TRANSACTION MODAL
+========================================================= */
+
+.transaction-modal-overlay {
+    display: none;
+
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(15, 23, 42, 0.45);
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    z-index: 9999;
+}
+
+
+/* MODAL HIỂN THỊ */
+
+.transaction-modal-overlay.show {
+    display: flex;
+}
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.transaction-modal {
+
+    width: 100%;
+
+    max-width: 520px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    background: #ffffff;
+
+    border-radius: 14px;
+
+    padding: 24px;
+
+    box-shadow:
+        0 20px 50px rgba(15, 23, 42, 0.18);
+}
+
+
+/* =========================================================
+   MODAL HEADER
+========================================================= */
+
+.transaction-modal-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 24px;
+}
+
+
+.transaction-modal-header h2 {
+
+    margin: 0 0 6px;
+
+    color: #1e293b;
+
+    font-size: 20px;
+
+    line-height: 1.3;
+}
+
+
+.transaction-modal-header p {
+
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   CLOSE BUTTON
+========================================================= */
+
+.modal-close {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 34px;
+
+    height: 34px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #f1f5f9;
+
+    color: #475569;
+
+    text-decoration: none;
+
+    font-size: 24px;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+
+    flex-shrink: 0;
+}
+
+
+.modal-close:hover {
+
+    background: #e2e8f0;
+
+    color: #1e293b;
+}
+
+
+/* =========================================================
+   FORM GROUP
+========================================================= */
+
+.transaction-modal .form-group {
+
+    margin-bottom: 18px;
+}
+
+
+.transaction-modal .form-group label {
+
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #334155;
+
+    font-size: 13px;
+
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   INPUT / SELECT / TEXTAREA
+========================================================= */
+
+.transaction-modal input,
+.transaction-modal select,
+.transaction-modal textarea {
+
+    width: 100%;
+
+    padding: 11px 12px;
+
+    border: 1px solid #dbe2ea;
+
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    color: #1e293b;
+
+    font-size: 14px;
+
+    outline: none;
+
+    transition: 0.2s;
+}
+
+
+.transaction-modal input:focus,
+.transaction-modal select:focus,
+.transaction-modal textarea:focus {
+
+    border-color: #6366f1;
+
+    box-shadow:
+        0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+
+.transaction-modal textarea {
+
+    resize: vertical;
+
+    min-height: 90px;
+}
+
+
+/* =========================================================
+   AMOUNT
+========================================================= */
+
+.transaction-modal .amount-wrapper {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+}
+
+
+.transaction-modal .amount-wrapper input {
+
+    padding-right: 40px;
+}
+
+
+.transaction-modal .amount-wrapper span {
+
+    position: absolute;
+
+    right: 13px;
+
+    color: #64748b;
+
+    font-size: 14px;
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   SMALL TEXT
+========================================================= */
+
+.transaction-modal .form-group small {
+
+    display: block;
+
+    margin-top: 6px;
+
+    color: #94a3b8;
+
+    font-size: 12px;
+
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.transaction-modal .modal-actions {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-top: 24px;
+}
+
+
+/* =========================================================
+   CANCEL
+========================================================= */
+
+.transaction-modal .btn-cancel {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 11px 17px;
+
+    border: 1px solid #e2e8f0;
+
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    color: #475569;
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+
+.transaction-modal .btn-cancel:hover {
+
+    background: #f8fafc;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .transaction-modal-overlay {
+
+        padding: 12px;
+
+    }
+
+    .transaction-modal {
+
+        max-width: 100%;
+
+        padding: 20px;
+
+        border-radius: 12px;
+
+    }
+
+    .transaction-modal-header h2 {
+
+        font-size: 18px;
+
+    }
+
+    .transaction-modal .modal-actions {
+
+        flex-direction: column-reverse;
+
+        align-items: stretch;
+
+    }
+
+    .transaction-modal .modal-actions .btn-primary,
+    .transaction-modal .modal-actions .btn-cancel {
+
+        width: 100%;
+
+    }
+}
+/* =========================================================
+   TRANSACTION FORM ERROR
+========================================================= */
+
+.transaction-form-error {
+    display: block;
+
+    margin-top: 10px;
+    padding: 11px 14px;
+
+    color: #b91c1c;
+    background-color: #fef2f2;
+
+    border: 1px solid #fca5a5;
+    border-left: 4px solid #dc2626;
+    border-radius: 7px;
+
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+/* ===== HEADER DANH SÁCH + THANH TÌM KIẾM ===== */
+.table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 18px;
+    padding: 20px 22px;
+    margin-bottom: 22px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.table-header h2 {
+
+    font-size: 17px;
+
+    margin-bottom: 5px;
+
+    color: #1e293b;
+}
+
+.table-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.table-title h2 {
+    margin: 0;
+}
+
+
+
+/* Thanh tìm kiếm */
+.transaction-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 320px;
+    max-width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.transaction-search:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.transaction-search .search-icon {
+    flex-shrink: 0;
+    color: #6b7280;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.transaction-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #111827;
+    font: inherit;
+    font-size: 13px;
+}
+
+.transaction-search input::placeholder {
+    color: #9ca3af;
+}
+
+.transaction-search .clear-search {
+    display: none;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #6b7280;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.transaction-search .clear-search.visible {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.transaction-search .clear-search:hover {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+/* Thông báo khi không có kết quả */
+.search-empty-row td {
+    padding: 30px 16px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+@media (max-width: 640px) {
+    .table-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .transaction-search {
+        width: 100%;
+    }
+}
+.action-button.detail {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+}
+
+.action-button.detail:hover {
+    background: #dbeafe;
+}
+
+/* =========================================================
+   DATE FILTER - LỌC GIAO DỊCH THEO NGÀY
+========================================================= */
+
+/* Loại bỏ khoảng trống thừa dưới header danh sách */
+.table-header {
+    margin-bottom: 0;
+}
+
+/* Khu vực bộ lọc */
+.date-filter-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    width: 100%;
+    padding: 22px 22px 20px;
+
+    box-sizing: border-box;
+    background: #fff;
+}
+
+/* Nhóm label và input ngày */
+.date-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 180px;
+    min-width: 0;
+}
+
+.date-filter-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+}
+
+/* Ô chọn ngày */
+.date-filter-group input[type="date"] {
+    display: block;
+
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+
+    background: #fff;
+    color: #1e293b;
+
+    font-size: 14px;
+    font-family: inherit;
+
+    box-sizing: border-box;
+    outline: none;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.date-filter-group input[type="date"]:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Nút lọc và xóa lọc */
+.btn-filter,
+.btn-reset-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 46px;
+    padding: 0 20px;
+
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+
+    box-sizing: border-box;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: 0.2s;
+}
+
+.btn-filter {
+    border: none;
+    background: #2563eb;
+    color: #fff;
+}
+
+.btn-filter:hover {
+    background: #1d4ed8;
+}
+
+.btn-reset-filter {
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #475569;
+}
+
+.btn-reset-filter:hover {
+    background: #f8fafc;
+}
+
+/* Thông báo lỗi lọc */
+.filter-error {
+    flex-basis: 100%;
+    width: 100%;
+    margin: 0;
+
+    color: #dc2626;
+    font-size: 13px;
+}
+
+/* =========================================================
+   RESPONSIVE DATE FILTER
+========================================================= */
+
+@media (max-width: 640px) {
+    .date-filter-form {
+        padding: 18px 16px;
+        gap: 12px;
+    }
+
+    .date-filter-group {
+        width: 100%;
+    }
+
+    .btn-filter,
+    .btn-reset-filter {
+        flex: 1;
+    }
+}
+
+/* ================= SỐ DƯ VÍ ĐƯỢC CHỌN ================= */
+
+.selected-wallet-balance {
+    display: block;
+    margin-top: 7px;
+    color: #16a34a;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   MONEY INPUT - Ô NHẬP SỐ TIỀN
+========================================================= */
+
+.money-input {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2px;
+}
+
+.money-input:focus {
+    outline: none;
+}
+
+/* Hiển thị rõ ràng khi nhập tiền */
+.money-input::placeholder {
+    color: #9ca3af;
+    font-weight: 400;
+}
+

@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý thông báo | FinanceManage</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/admin_category.css}">
+    <link rel="stylesheet" th:href="@{/css/admin_user_style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin_announcement.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/admin_navbar :: adminSidebar}"></div>
+
+<main class="page-container">
+
+    <!-- Tiêu đề -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="page-title mb-1">Quản lý thông báo</h1>
+            <p class="page-subtitle mb-0">
+                Tạo và quản lý các thông báo chung dành cho người dùng.
+            </p>
+        </div>
+
+      <button type="button"
+            class="btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#announcementModal"
+            data-mode="create">
+        <span>＋</span>
+        Thêm thông báo
+    </button>
+    </div>
+
+    <!-- Thông báo thành công -->
+    <div th:if="${success}"
+         class="alert alert-success alert-dismissible fade show"
+         role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Thông báo lỗi -->
+    <div th:if="${error}"
+         class="alert alert-danger alert-dismissible fade show"
+         role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Tìm kiếm -->
+    <section class="content-card mb-4">
+        <div class="p-3 p-lg-4">
+            <form th:action="@{/admin/announcements}" method="get">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-lg-8">
+                        <label for="keyword" class="form-label fw-semibold">
+                            Tìm kiếm thông báo
+                        </label>
+
+                        <input type="text"
+                               id="keyword"
+                               name="keyword"
+                               class="form-control search-input"
+                               placeholder="Nhập tiêu đề thông báo..."
+                               th:value="${keyword}">
+                    </div>
+
+                    <div class="col-12 col-lg-4 d-flex gap-2">
+                        <button type="submit"
+                                class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-search me-1"></i>
+                            Tìm kiếm
+                        </button>
+
+                        <a th:href="@{/admin/announcements}"
+                           class="btn btn-outline-secondary">
+                            Xóa lọc
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Danh sách thông báo -->
+    <section class="content-card">
+
+        <div class="d-flex justify-content-between align-items-center
+                    flex-wrap gap-2 p-3 p-lg-4 border-bottom">
+            <div>
+                <h5 class="mb-1 fw-bold">Danh sách thông báo</h5>
+                <p class="mb-0 text-secondary small">
+                    Các thông báo do quản trị viên tạo.
+                </p>
+            </div>
+
+            <span class="announcement-total">
+                Tổng:
+                <strong th:text="${#lists.size(announcements)}">0</strong>
+                thông báo
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table mb-0 announcement-table">
+                <thead>
+                <tr>
+                    <th>Thông báo</th>
+                    <th>Loại</th>
+                    <th>Người tạo</th>
+                    <th>Ngày tạo</th>
+                    <th>Cập nhật</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="announcement : ${announcements}">
+
+                    <!-- Tiêu đề và nội dung -->
+                    <td class="announcement-info">
+                        <div class="announcement-title"
+                             th:text="${announcement.title}">
+                            Tiêu đề thông báo
+                        </div>
+
+                        <div class="announcement-message"
+                             th:text="${announcement.message}">
+                            Nội dung thông báo
+                        </div>
+                    </td>
+
+                    <!-- Loại thông báo -->
+                    <td>
+                        <span th:text="${announcement.type.name() == 'MAINTENANCE' ? 'Bảo trì hệ thống' : (announcement.type.name() == 'FEATURE_UPDATE' ? 'Cập nhật tính năng' : (announcement.type.name() == 'POLICY' ? 'Chính sách' : 'Thông báo chung'))}">
+                        </span>
+                    </td>
+
+                    <!-- Người tạo -->
+                    <td>
+                        <span th:text="${announcement.createdBy.displayName}">
+                            Admin
+                        </span>
+                    </td>
+
+                    <!-- Ngày tạo -->
+                    <td class="text-nowrap"
+                        th:text="${announcement.createdAt != null
+                            ? #temporals.format(announcement.createdAt, 'dd/MM/yyyy HH:mm')
+                            : '—'}">
+                        20/11/2026
+                    </td>
+
+                    <!-- Ngày cập nhật -->
+                    <td class="text-nowrap"
+                        th:text="${announcement.updatedAt != null
+                            ? #temporals.format(announcement.updatedAt, 'dd/MM/yyyy HH:mm')
+                            : '—'}">
+                        20/11/2026
+                    </td>
+
+                    <!-- Thao tác -->
+                    <td class="text-center text-nowrap">
+                    <button type="button"
+                            class="btn btn-outline-warning btn-action edit-announcement-btn"
+                            title="Chỉnh sửa"
+                            data-bs-toggle="modal"
+                            data-bs-target="#announcementModal"
+                            data-mode="edit"
+                            th:attr="data-id=${announcement.id},
+                                    data-title=${announcement.title},
+                                    data-message=${announcement.message},
+                                    data-type=${announcement.type}">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+
+                       <button type="button"
+                            class="btn btn-outline-danger btn-action delete-announcement-btn"
+                                title="Xóa"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteAnnouncementModal"
+                                th:attr="data-id=${announcement.id},
+                                        data-title=${announcement.title}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+
+                    </td>
+                </tr>
+
+                <!-- Không có dữ liệu -->
+                <tr th:if="${#lists.isEmpty(announcements)}">
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <div class="fs-1 mb-2">
+                                <i class="bi bi-megaphone"></i>
+                            </div>
+
+                            <h6 class="fw-bold">Chưa có thông báo nào</h6>
+
+                            <p class="mb-0">
+                                Hãy tạo thông báo mới để gửi thông tin đến người dùng.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-3 border-top text-secondary small">
+            Đang hiển thị
+            <strong th:text="${#lists.size(announcements)}">0</strong>
+            thông báo.
+        </div>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/announcement_modal :: announcementFormModal}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const announcementModalElement =
+        document.getElementById('announcementModal');
+
+    const deleteModalElement =
+        document.getElementById('deleteAnnouncementModal');
+
+    const announcementForm =
+        document.getElementById('announcementForm');
+
+    const deleteAnnouncementForm =
+        document.getElementById('deleteAnnouncementForm');
+
+    const titleInput =
+        document.getElementById('announcementTitle');
+
+    const typeInput =
+        document.getElementById('announcementType');
+
+    const messageInput =
+        document.getElementById('announcementMessage');
+
+    // Modal thêm / sửa
+    announcementModalElement.addEventListener('show.bs.modal', function (event) {
+
+        const button = event.relatedTarget;
+
+        if (!button) return;
+
+        const mode = button.dataset.mode || 'create';
+        const isEdit = mode === 'edit';
+
+        announcementForm.reset();
+
+        if (isEdit) {
+            const id = button.dataset.id;
+
+            titleInput.value = button.dataset.title || '';
+            messageInput.value = button.dataset.message || '';
+            typeInput.value = button.dataset.type || 'GENERAL';
+
+            announcementForm.action =
+                '/admin/announcements/edit/' + encodeURIComponent(id);
+
+            document.getElementById('announcementModalTitle').textContent =
+                'Chỉnh sửa thông báo';
+
+            document.getElementById('announcementModalDescription').textContent =
+                'Cập nhật nội dung thông báo';
+
+            document.getElementById('saveAnnouncementButton').textContent =
+                'Lưu thay đổi';
+
+        } else {
+
+            announcementForm.action = '/admin/announcements/create';
+
+            titleInput.value = '';
+            messageInput.value = '';
+            typeInput.value = 'GENERAL';
+
+            document.getElementById('announcementModalTitle').textContent =
+                'Thêm thông báo';
+
+            document.getElementById('announcementModalDescription').textContent =
+                'Tạo thông báo mới gửi đến người dùng';
+
+            document.getElementById('saveAnnouncementButton').textContent =
+                'Tạo thông báo';
+        }
+    });
+
+    // Modal xóa
+    deleteModalElement.addEventListener('show.bs.modal', function (event) {
+
+        const button = event.relatedTarget;
+
+        if (!button) return;
+
+        const id = button.dataset.id;
+
+        deleteAnnouncementForm.action =
+            '/admin/announcements/delete/' + encodeURIComponent(id);
+    });
+
+});
+
+
+</script>
+</body>
+</html>

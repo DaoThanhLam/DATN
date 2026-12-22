@@ -1,0 +1,469 @@
+
+/* =========================================================
+   RESET & GENERAL
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+    color: #1e293b;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* =========================================================
+   MAIN CONTENT
+========================================================= */
+
+.page-container {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    min-height: 100vh;
+    padding: 32px 40px;
+    box-sizing: border-box;
+}
+
+.page-title {
+    margin: 0 0 7px;
+    font-size: 27px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.page-subtitle {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   PRIMARY BUTTON
+========================================================= */
+
+.btn-primary {
+    border: none;
+    background: #6366f1;
+    color: #ffffff;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-primary:hover {
+    background: #4f46e5;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   CONTENT CARD
+========================================================= */
+
+.content-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+/* =========================================================
+   SEARCH & FILTER
+========================================================= */
+
+.search-input,
+.filter-select {
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid #dbe1ea;
+    border-radius: 8px;
+    padding: 9px 12px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input::placeholder {
+    color: #94a3b8;
+}
+
+.search-input:focus,
+.filter-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+}
+
+/* Nhãn trên các ô lọc */
+.page-container .form-label {
+    margin-bottom: 7px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =========================================================
+   ACCOUNT AVATAR & INFORMATION
+========================================================= */
+
+.account-avatar {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    background: #eef2ff;
+    border: 1px solid #e5e7eb;
+}
+
+.account-name {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.account-email {
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   ROLE BADGES
+========================================================= */
+
+.role-badge,
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.role-admin {
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.role-user {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+/* =========================================================
+   STATUS BADGES
+========================================================= */
+
+.status-active {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.status-inactive {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* =========================================================
+   ACCOUNT TABLE
+========================================================= */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.content-card .table {
+    width: 100%;
+    min-width: 850px;
+    margin-bottom: 0;
+    border-collapse: collapse;
+    vertical-align: middle;
+}
+
+.content-card .table thead th {
+    padding: 14px 18px;
+    background: #f8fafc;
+    color: #64748b;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.content-card .table tbody td {
+    padding: 15px 18px;
+    color: #334155;
+    font-size: 14px;
+    vertical-align: middle;
+    border-top: 1px solid #f1f5f9;
+    border-bottom: none;
+}
+
+.content-card .table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.content-card .table tbody tr:hover {
+    background: #fafbff;
+}
+
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
+
+.btn-action {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-outline-primary {
+    border-color: #c7d2fe;
+    color: #4f46e5;
+}
+
+.btn-outline-primary:hover {
+    background: #eef2ff;
+    border-color: #a5b4fc;
+    color: #4338ca;
+}
+
+.btn-outline-warning {
+    border-color: #fde68a;
+    color: #d97706;
+}
+
+.btn-outline-warning:hover {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #b45309;
+}
+
+.btn-outline-danger {
+    border-color: #fecaca;
+    color: #dc2626;
+}
+
+.btn-outline-danger:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+
+.btn-outline-secondary {
+    border-color: #dbe1ea;
+    color: #475569;
+    border-radius: 8px;
+}
+
+.btn-outline-secondary:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+/* =========================================================
+   TABLE HEADER SECTION
+========================================================= */
+
+.content-card > .d-flex {
+    border-color: #e5e7eb !important;
+}
+
+.content-card h5 {
+    color: #1e293b;
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+.content-card .text-secondary {
+    color: #64748b !important;
+}
+
+.content-card .small {
+    font-size: 13px;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-state {
+    padding: 60px 20px;
+    color: #94a3b8;
+    text-align: center;
+}
+
+.empty-state h6 {
+    color: #334155;
+    font-size: 16px;
+}
+
+.empty-state p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+/* =========================================================
+   ALERTS
+========================================================= */
+
+.page-container .alert {
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+/* =========================================================
+   MODALS
+========================================================= */
+
+.modal-content {
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.modal-title {
+    color: #1e293b;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    padding: 16px 24px 24px;
+    border-top: none;
+}
+
+.modal-content .form-label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.modal-content .form-control,
+.modal-content .form-select {
+    min-height: 42px;
+    border: 1px solid #dbe1ea;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 14px;
+}
+
+.modal-content .form-control:focus,
+.modal-content .form-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+}
+
+/* =========================================================
+   SIDEBAR COMPATIBILITY
+   Sidebar được định nghĩa trong admin_navbar.css
+========================================================= */
+
+.sidebar {
+    width: 240px;
+}
+
+/* =========================================================
+   RESPONSIVE - TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+    .page-container {
+        margin-left: 200px;
+        width: calc(100% - 200px);
+        padding: 25px;
+    }
+
+    .sidebar {
+        width: 200px;
+    }
+
+    .content-card .table {
+        min-width: 800px;
+    }
+}
+
+/* =========================================================
+   RESPONSIVE - MOBILE
+========================================================= */
+
+@media (max-width: 650px) {
+    .page-container {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px 16px;
+    }
+
+    .page-title {
+        font-size: 23px;
+    }
+
+    .page-container > .d-flex {
+        align-items: flex-start;
+    }
+
+    .content-card .table {
+        min-width: 750px;
+    }
+
+    .modal-body {
+        padding: 18px;
+    }
+
+    .modal-header {
+        padding: 18px;
+    }
+
+    .modal-footer {
+        padding: 12px 18px 18px;
+    }
+}

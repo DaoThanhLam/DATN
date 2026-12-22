@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Budget Modal</title>
+</head>
+
+<body>
+
+<div th:fragment="budgetModal"
+     class="budget-modal-overlay"
+     id="budgetModal"
+
+     th:classappend="${modalMode == 'create' or modalMode == 'edit'
+        ? ' show'
+        : ''}">
+
+    <div class="budget-modal">
+
+        <!-- =========================================
+             HEADER
+        ========================================== -->
+
+        <div class="budget-modal-header">
+
+            <div>
+
+                <h2
+                    th:text="${modalMode == 'edit'
+                        ? 'Chỉnh sửa ngân sách'
+                        : 'Thêm ngân sách'}">
+
+                    Thêm ngân sách
+
+                </h2>
+
+                <p>
+                    Thiết lập hạn mức chi tiêu cho một danh mục.
+                </p>
+
+            </div>
+
+
+            <!-- ĐÓNG -->
+
+            <a th:href="@{/budgets}"
+               class="modal-close">
+
+                ×
+
+            </a>
+
+        </div>
+
+
+        <!-- =========================================
+             FORM
+        ========================================== -->
+
+        <form method="post"
+
+              th:action="${modalMode == 'edit'
+                    ? '/budgets/edit/' + budget.id
+                    : '/budgets/create'}">
+
+
+            <!-- CSRF -->
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <!-- THÔNG BÁO LỖI -->
+            <div th:if="${budgetError}"
+                class="budget-error-message"
+                th:text="${budgetError}">
+            </div>
+            <!-- =====================================
+                 CATEGORY
+            ====================================== -->
+
+            <div class="form-group">
+
+                <label for="categoryId">
+                    Danh mục
+                </label>
+
+
+                <select id="categoryId"
+                        name="categoryId"
+                        required>
+
+                    <option value="">
+                        -- Chọn danh mục --
+                    </option>
+
+
+                    <option th:each="category : ${categories}"
+
+                            th:value="${category.id}"
+
+                            th:text="${category.name}"
+
+                            th:selected="${budget.category != null
+                                and budget.category.id == category.id}">
+
+                        Ăn uống
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- =====================================
+                 AMOUNT
+            ====================================== -->
+
+           <div class="form-group">
+
+            <label for="amountDisplay">
+                Hạn mức chi tiêu
+            </label>
+
+            <div class="amount-wrapper">
+
+                <!-- Input hiển thị -->
+                <input type="text"
+                    id="amountDisplay"
+                    inputmode="numeric"
+                    placeholder="Nhập hạn mức chi tiêu"
+                    required>
+
+                <!-- Input hidden gửi Backend -->
+                <input type="hidden"
+                    id="amount"
+                    name="amount"
+                    th:value="${budget.amount}">
+
+                <span>₫</span>
+
+            </div>
+
+        </div>
+
+
+            <!-- =====================================
+                 START DATE
+            ====================================== -->
+
+            <div class="form-group">
+
+                <label for="startDate">
+                    Ngày bắt đầu
+                </label>
+
+
+                <input type="date"
+                       id="startDate"
+                       name="startDate"
+
+                       th:value="${budget.startDate}"
+
+                       required>
+
+            </div>
+
+
+            <!-- =====================================
+                 END DATE
+            ====================================== -->
+
+            <div class="form-group">
+
+                <label for="endDate">
+                    Ngày kết thúc
+                </label>
+
+
+                <input type="date"
+                       id="endDate"
+                       name="endDate"
+
+                       th:value="${budget.endDate}"
+
+                       required>
+
+            </div>
+
+
+            <!-- =====================================
+                 ACTION
+            ====================================== -->
+
+            <div class="modal-actions">
+
+
+                <!-- HỦY -->
+
+                <a th:href="@{/budgets}"
+                   class="btn-cancel">
+
+                    Hủy
+
+                </a>
+
+
+                <!-- SUBMIT -->
+
+                <button type="submit"
+                        class="btn-primary"
+
+                        th:text="${modalMode == 'edit'
+                            ? 'Lưu thay đổi'
+                            : 'Tạo ngân sách'}">
+
+                    Tạo ngân sách
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Chi tiết ngân sách - FinanceManage</title>
+
+    <link rel="stylesheet" th:href="@{/css/budget_detail_style.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar_style.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="budget-detail-page">
+
+    <header class="page-header">
+        <div>
+            <h1>Chi tiết ngân sách</h1>
+            <p>Theo dõi tình hình sử dụng ngân sách của bạn.</p>
+        </div>
+
+        <a th:href="@{/budgets}" class="btn-back">
+            ← Quay lại
+        </a>
+    </header>
+
+    <main class="detail-content">
+
+        <!-- TỔNG QUAN -->
+        <section class="detail-card">
+
+            <div class="budget-overview">
+
+                <div class="category-icon"
+                     th:style="${budgetCard.category.color != null
+                         and !budgetCard.category.color.isEmpty()
+                         ? 'background-color:' + budgetCard.category.color
+                         : 'background-color:#f1f5f9'}">
+
+                    <span th:if="${budgetCard.category.iconUrl == null
+                                  or budgetCard.category.iconUrl.isEmpty()}">
+                        🏷️
+                    </span>
+
+                    <img th:if="${budgetCard.category.iconUrl != null
+                                 and !budgetCard.category.iconUrl.isEmpty()}"
+                         th:src="${budgetCard.category.iconUrl}"
+                         alt="Danh mục">
+                </div>
+
+                <div>
+                    <h2 th:text="${budgetCard.category.name}">
+                        Ăn uống
+                    </h2>
+
+                    <span class="budget-subtitle">
+                        Ngân sách theo danh mục
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- HẠN MỨC -->
+            <div class="budget-amount">
+                <span>Hạn mức ngân sách</span>
+
+                <h1 th:text="${#numbers.formatDecimal(
+                    budgetCard.budgetAmount, 0, 'COMMA', 0, 'POINT'
+                ) + ' ₫'}">
+                    5.000.000 ₫
+                </h1>
+            </div>
+
+            <!-- TIẾN ĐỘ -->
+            <div class="progress-section">
+
+                <div class="progress-heading">
+                    <span>Tiến độ sử dụng ngân sách</span>
+
+                    <strong th:text="${budgetCard.percentage + '%'}">
+                        50%
+                    </strong>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-bar"
+                        th:classappend="${budgetCard.level.toLowerCase()}"
+                        th:style="|width: ${budgetCard.percentage.doubleValue() > 100 ? 100 : budgetCard.percentage.doubleValue()}%|">
+                    </div>
+                </div>
+
+                <div class="level-message">
+
+                    <span th:if="${budgetCard.level == 'SAFE'}"
+                          class="level-safe">
+                        ✓ Ngân sách đang được sử dụng an toàn.
+                    </span>
+
+                    <span th:if="${budgetCard.level == 'WARNING'}"
+                          class="level-warning">
+                        ! Bạn đã sử dụng từ 70% ngân sách.
+                    </span>
+
+                    <span th:if="${budgetCard.level == 'DANGER'}"
+                          class="level-danger">
+                        ⚠ Ngân sách sắp đạt giới hạn.
+                    </span>
+
+                    <span th:if="${budgetCard.level == 'OVER'}"
+                          class="level-over">
+                        ⚠ Bạn đã chi vượt hạn mức ngân sách.
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- THỐNG KÊ -->
+            <h3>Thống kê ngân sách</h3>
+
+            <div class="statistics-grid">
+
+                <div class="stat-item">
+                    <span>Đã chi thực tế</span>
+
+                    <strong class="spent"
+                           th:text="${#numbers.formatDecimal(
+                               budgetCard.spentAmount, 0, 'COMMA', 0, 'POINT'
+                           ) + ' ₫'}">
+                        2.500.000 ₫
+                    </strong>
+                </div>
+
+                <div class="stat-item">
+                    <span>Còn lại</span>
+
+                    <strong th:class="${budgetCard.remainingAmount.compareTo(T(java.math.BigDecimal).ZERO) < 0
+                        ? 'over-amount' : 'remaining'}"
+                        th:text="${#numbers.formatDecimal(
+                            budgetCard.remainingAmount, 0, 'COMMA', 0, 'POINT'
+                        ) + ' ₫'}">
+                        2.500.000 ₫
+                    </strong>
+                </div>
+
+                <div class="stat-item">
+                    <span>Tổng hạn mức</span>
+
+                    <strong th:text="${#numbers.formatDecimal(
+                        budgetCard.budgetAmount, 0, 'COMMA', 0, 'POINT'
+                    ) + ' ₫'}">
+                        5.000.000 ₫
+                    </strong>
+                </div>
+
+                <div class="stat-item">
+                    <span>Tỷ lệ đã sử dụng</span>
+
+                    <strong th:text="${budgetCard.percentage + '%'}">
+                        50%
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- THỜI GIAN -->
+            <h3>Thời gian áp dụng</h3>
+
+            <div class="date-grid">
+
+                <div class="date-item">
+                    <span>Ngày bắt đầu</span>
+
+                    <strong th:text="${#temporals.format(
+                        budgetCard.startDate, 'dd/MM/yyyy'
+                    )}">
+                        01/10/2026
+                    </strong>
+                </div>
+
+                <div class="date-item">
+                    <span>Ngày kết thúc</span>
+
+                    <strong th:text="${#temporals.format(
+                        budgetCard.endDate, 'dd/MM/yyyy'
+                    )}">
+                        31/10/2026
+                    </strong>
+                </div>
+
+            </div>
+            <div class="divider"></div>
+
+            <!-- DANH SÁCH GIAO DỊCH -->
+            <section class="budget-transactions">
+
+                <h3>Giao dịch trong ngân sách</h3>
+
+                <p class="transaction-subtitle">
+                    Các giao dịch thuộc danh mục
+                    <strong th:text="${budgetCard.category.name}">Ăn uống</strong>
+                    trong thời gian áp dụng ngân sách.
+                </p>
+
+                <div class="transaction-empty"
+                    th:if="${#lists.isEmpty(budgetTransactions)}">
+                    <span>📭</span>
+                    <p>Chưa có giao dịch nào thuộc ngân sách này.</p>
+                </div>
+
+                <div class="transaction-table-wrapper"
+                    th:unless="${#lists.isEmpty(budgetTransactions)}">
+
+                    <table class="transaction-table">
+                        <thead>
+                            <tr>
+                                <th>Ngày giao dịch</th>
+                                <th>Nội dung</th>
+                                <th>Danh mục</th>
+                                <th>Loại</th>
+                                <th>Số tiền</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="transaction : ${budgetTransactions}">
+                                <td th:text="${#temporals.format(
+                                    transaction.transactionDate, 'dd/MM/yyyy'
+                                )}">
+                                    01/11/2026
+                                </td>
+
+                                <td th:text="${transaction.description != null
+                                    and !transaction.description.isEmpty()
+                                    ? transaction.description : 'Không có mô tả'}">
+                                    Ăn sáng
+                                </td>
+
+                                <td th:text="${budgetCard.category.name}">
+                                    Ăn uống
+                                </td>
+
+                                <td>
+                                    <span th:if="${transaction.transactionSubtype == 'REFUND'}"
+                                        class="transaction-type refund">
+                                        Hoàn tiền
+                                    </span>
+
+                                    <span th:if="${transaction.transactionSubtype != 'REFUND'}"
+                                        class="transaction-type expense">
+                                        Chi tiêu
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong
+                                        th:class="${transaction.transactionSubtype == 'REFUND'
+                                            ? 'transaction-amount refund-amount'
+                                            : 'transaction-amount expense-amount'}"
+                                        th:text="${(transaction.transactionSubtype == 'REFUND'
+                                            ? '+ ' : '- ')
+                                            + #numbers.formatDecimal(
+                                                transaction.amount, 0, 'COMMA', 0, 'POINT'
+                                            ) + ' ₫'}">
+                                        - 50.000 ₫
+                                    </strong>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- ACTION -->
+            <div class="detail-actions">
+
+                <a th:href="@{/budgets}"
+                   class="btn-back-bottom">
+                    ← Danh sách ngân sách
+                </a>
+
+                <a th:href="@{/budgets/edit/{id}(id=${budgetCard.id})}"
+                   class="btn-edit">
+                    ✎ Chỉnh sửa ngân sách
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

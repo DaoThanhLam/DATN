@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trợ lý AI | FinanceManage</title>
+
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+    <meta name="_csrf_header"
+          th:content="${_csrf != null ? _csrf.headerName : ''}">
+
+    <link rel="stylesheet"
+          th:href="@{/css/navbar_style.css}">
+     <link rel="stylesheet"
+          th:href="@{/css/index_style.css}">
+       <link rel="stylesheet"
+          th:href="@{/css/chatbot.css}">
+
+</head>
+
+<body class="chatbot-page">
+<div class="app">
+
+    <!-- Sử dụng navbar chung của FinanceManage -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Trợ lý AI</h1>
+                <div class="page-subtitle">
+                    Trợ lý quản lý tài chính cá nhân của bạn
+                </div>
+            </div>
+
+            <div class="user-badge">
+                <div class="user-badge-avatar">AI</div>
+                <span class="user-name">Finance Assistant</span>
+            </div>
+        </header>
+
+        <section class="chat-layout">
+
+            <div class="welcome" id="welcome">
+                <div class="ai-logo">✦</div>
+
+                <h2>
+                    Xin chào! Tôi là <span>Finance AI</span>
+                </h2>
+
+                <p>
+                    Tôi có thể giúp bạn hiểu rõ tình hình tài chính,
+                    theo dõi chi tiêu và lập kế hoạch tiết kiệm.
+                    <br>
+                    Bạn muốn tìm hiểu điều gì hôm nay?
+                </p>
+            </div>
+
+            <div id="suggestion-area">
+                <p class="suggestion-title">Bạn có thể hỏi tôi</p>
+
+                <div class="suggestions">
+                    <button type="button" class="suggestion"
+                            data-question="Tổng số dư các ví của tôi hiện tại là bao nhiêu?">
+                        <span class="suggestion-icon">💰</span>
+                        <span class="suggestion-text">
+                            <strong>Tổng số dư các ví</strong>
+                            <small>Xem số tiền hiện có trong các ví</small>
+                        </span>
+                    </button>
+
+                    <button type="button" class="suggestion"
+                            data-question="Tháng này tôi đã chi tiêu bao nhiêu và thu nhập bao nhiêu?">
+                        <span class="suggestion-icon">📊</span>
+                        <span class="suggestion-text">
+                            <strong>Phân tích thu chi</strong>
+                            <small>Tổng hợp thu nhập và chi tiêu tháng này</small>
+                        </span>
+                    </button>
+
+                    <button type="button" class="suggestion"
+                            data-question="Danh mục nào tôi đang chi tiêu nhiều nhất trong tháng này?">
+                        <span class="suggestion-icon">🧾</span>
+                        <span class="suggestion-text">
+                            <strong>Danh mục chi tiêu</strong>
+                            <small>Tìm hiểu các khoản chi lớn nhất</small>
+                        </span>
+                    </button>
+
+                    <button type="button" class="suggestion"
+                            data-question="Hãy phân tích ngân sách và tình hình tiết kiệm của tôi.">
+                        <span class="suggestion-icon">🎯</span>
+                        <span class="suggestion-text">
+                            <strong>Ngân sách &amp; tiết kiệm</strong>
+                            <small>Đánh giá ngân sách và mục tiêu tiết kiệm</small>
+                        </span>
+                    </button>
+
+                    <button type="button" class="suggestion"
+                            data-question="Tình hình các khoản nợ hiện tại của tôi như thế nào?">
+                        <span class="suggestion-icon">🔄</span>
+                        <span class="suggestion-text">
+                            <strong>Kiểm tra khoản nợ</strong>
+                            <small>Xem số tiền còn phải trả hoặc thu hồi</small>
+                        </span>
+                    </button>
+
+                    <button type="button" class="suggestion"
+                            data-question="Hãy gợi ý cho tôi cách quản lý tài chính cá nhân hiệu quả hơn.">
+                        <span class="suggestion-icon">💡</span>
+                        <span class="suggestion-text">
+                            <strong>Gợi ý quản lý tài chính</strong>
+                            <small>Nhận lời khuyên để quản lý tiền tốt hơn</small>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="messages"
+                 id="messages"
+                 role="log"
+                 aria-live="polite"
+                 aria-label="Nội dung trò chuyện">
+            </div>
+
+            <form class="composer" id="chat-form">
+                <textarea
+                    id="message-input"
+                    name="message"
+                    rows="2"
+                    maxlength="4000"
+                    placeholder="Nhập câu hỏi của bạn..."
+                    aria-label="Nhập câu hỏi"
+                    required></textarea>
+
+                <div class="composer-footer">
+                    <span class="input-hint">
+                        Enter để gửi · Shift + Enter để xuống dòng
+                    </span>
+
+                    <button class="send-button" id="send-button" type="submit">
+                        <span>Gửi câu hỏi</span>
+                        <span>➤</span>
+                    </button>
+                </div>
+            </form>
+
+            <p class="disclaimer">
+                Câu trả lời do AI tạo ra. Vui lòng kiểm tra lại thông tin
+                trước khi đưa ra quyết định tài chính quan trọng.
+            </p>
+
+        </section>
+        
+    <div class="history-panel">
+        <div class="history-header">
+            <h3>🕘 Lịch sử trò chuyện</h3>
+            <button type="button" class="history-refresh" id="refresh-history">
+                Làm mới
+            </button>
+        </div>
+
+        <p class="history-note">
+            Hai cuộc trò chuyện gần đây · Không tiêu tốn lượt gọi AI khi xem lại.
+        </p>
+
+        <div class="history-list" id="chatHistoryList">
+            <div class="history-empty">Đang tải lịch sử...</div>
+        </div>
+    </div>
+
+    </main>
+</div>
+
+<script>
+    const chatForm = document.getElementById("chat-form");
+    const messageInput = document.getElementById("message-input");
+    const messages = document.getElementById("messages");
+    const sendButton = document.getElementById("send-button");
+    const suggestionArea = document.getElementById("suggestion-area");
+    const welcome = document.getElementById("welcome");
+
+    let isSending = false;
+
+    // Lấy CSRF token nếu Spring Security bật CSRF.
+    const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+    // Thêm tin nhắn vào giao diện.
+    function addMessage(sender, text) {
+        const message = document.createElement("div");
+        message.className = "message " + sender;
+
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = sender === "user" ? "Bạn" : "✦";
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+
+        const name = document.createElement("div");
+        name.className = "message-name";
+        name.textContent = sender === "user" ? "Bạn" : "Finance AI";
+
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble";
+        bubble.textContent = text;
+
+        content.appendChild(name);
+        content.appendChild(bubble);
+
+        message.appendChild(avatar);
+        message.appendChild(content);
+
+        messages.appendChild(message);
+        messages.scrollTop = messages.scrollHeight;
+
+        return message;
+    }
+
+    // Hiển thị hiệu ứng AI đang suy nghĩ.
+    function addTypingIndicator() {
+        const message = document.createElement("div");
+        message.className = "message bot";
+        message.id = "typing-indicator";
+
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = "✦";
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+
+        const name = document.createElement("div");
+        name.className = "message-name";
+        name.textContent = "Finance AI đang trả lời...";
+
+        const typing = document.createElement("div");
+        typing.className = "typing";
+
+        for (let i = 0; i < 3; i++) {
+            typing.appendChild(document.createElement("span"));
+        }
+
+        content.appendChild(name);
+        content.appendChild(typing);
+        message.appendChild(avatar);
+        message.appendChild(content);
+        messages.appendChild(message);
+
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+        document.getElementById("typing-indicator")?.remove();
+    }
+
+    async function sendMessage(rawMessage) {
+        const message = rawMessage.trim();
+
+        if (!message || isSending) {
+            return;
+        }
+
+        isSending = true;
+        sendButton.disabled = true;
+        messageInput.disabled = true;
+
+        // Ẩn phần chào mừng và câu hỏi gợi ý sau lần gửi đầu tiên.
+        welcome.style.display = "none";
+        suggestionArea.style.display = "none";
+
+        addMessage("user", message);
+        messageInput.value = "";
+        messageInput.style.height = "52px";
+
+        addTypingIndicator();
+
+        try {
+            const headers = {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            };
+
+            if (csrfToken && csrfHeader) {
+                headers[csrfHeader] = csrfToken;
+            }
+
+            // URL phải khớp với @PostMapping trong ChatController.
+            const response = await fetch(
+                /*[[ @{/chatbot/api/message} ]]*/ "/chatbot/api/message",
+                {
+                    method: "POST",
+                    headers: headers,
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        message: message
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                if (response.status === 401 || response.status === 403) {
+                    throw new Error(
+                        "Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn. " +
+                        "Hãy đăng nhập lại và thử tiếp."
+                    );
+                }
+
+                if (response.status === 404) {
+                    throw new Error(
+                        "Không tìm thấy API chatbot. Hãy kiểm tra URL trong ChatController."
+                    );
+                }
+
+                throw new Error(
+                    "Máy chủ trả về lỗi HTTP " + response.status +
+                    ". Vui lòng kiểm tra log Spring Boot."
+                );
+            }
+
+            const data = await response.json();
+
+            if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+                throw new Error(
+                    "Máy chủ chưa trả về câu trả lời hợp lệ. Hãy kiểm tra ChatResponse."
+                );
+            }
+
+            removeTypingIndicator();
+            addMessage("bot", data.reply);
+
+            await loadChatHistory();
+
+        } catch (error) {
+            removeTypingIndicator();
+
+            addMessage(
+                "bot",
+                "Xin lỗi, tôi chưa thể trả lời câu hỏi này.\n\n" +
+                (error.message || "Đã xảy ra lỗi kết nối.") +
+                "\n\nBạn hãy thử lại sau."
+            );
+
+            console.error("Chatbot error:", error);
+
+        } finally {
+            isSending = false;
+            sendButton.disabled = false;
+            messageInput.disabled = false;
+            messageInput.focus();
+        }
+    }
+
+    // Gửi nội dung từ ô nhập.
+    chatForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        sendMessage(messageInput.value);
+    });
+
+    // Enter để gửi; Shift + Enter để xuống dòng.
+    messageInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            chatForm.requestSubmit();
+        }
+    });
+
+    // Tự tăng chiều cao ô nhập.
+    messageInput.addEventListener("input", function () {
+        this.style.height = "auto";
+        this.style.height = Math.min(this.scrollHeight, 130) + "px";
+    });
+
+    // Bấm câu hỏi gợi ý để gửi ngay.
+    document.querySelectorAll(".suggestion").forEach(function (button) {
+        button.addEventListener("click", function () {
+            sendMessage(this.dataset.question);
+        });
+    });
+
+    
+const chatHistoryList = document.getElementById("chatHistoryList");
+const refreshHistoryButton = document.getElementById("refresh-history");
+
+let activeHistorySessionId = null;
+
+async function loadChatHistory() {
+    chatHistoryList.replaceChildren();
+
+    const loading = document.createElement("div");
+    loading.className = "history-empty";
+    loading.textContent = "Đang tải lịch sử...";
+    chatHistoryList.appendChild(loading);
+
+    try {
+        const response = await fetch("/chatbot/api/history", {
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" }
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const histories = await response.json();
+        chatHistoryList.replaceChildren();
+
+        if (!Array.isArray(histories) || histories.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "history-empty";
+            empty.textContent = "Chưa có lịch sử trò chuyện.";
+            chatHistoryList.appendChild(empty);
+            return;
+        }
+
+        histories.forEach((item, index) => {
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "history-item-wrapper";
+
+            // Nút mở cuộc trò chuyện
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "history-item";
+
+            const title = document.createElement("strong");
+            title.textContent = "Cuộc trò chuyện " + (index + 1);
+
+            const detail = document.createElement("small");
+            detail.textContent = (item.messageCount || 0) + " lượt hỏi";
+
+            button.append(title, detail);
+
+            button.addEventListener("click", () => {
+                openSavedConversation(item.sessionId, button);
+            });
+
+            // Nút ba chấm
+            const menuButton = document.createElement("button");
+            menuButton.type = "button";
+            menuButton.className = "history-menu-button";
+            menuButton.textContent = "⋮";
+            menuButton.title = "Tùy chọn";
+
+            // Menu tùy chọn
+            const menu = document.createElement("div");
+            menu.className = "history-dropdown";
+            menu.hidden = true;
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "history-delete-button";
+            deleteButton.textContent = "🗑 Xóa";
+
+            menuButton.addEventListener("click", (event) => {
+                event.stopPropagation();
+
+                // Đóng các menu khác
+                document.querySelectorAll(".history-dropdown").forEach(otherMenu => {
+                    if (otherMenu !== menu) {
+                        otherMenu.hidden = true;
+                    }
+                });
+
+                menu.hidden = !menu.hidden;
+            });
+
+            deleteButton.addEventListener("click", async (event) => {
+                event.stopPropagation();
+                menu.hidden = true;
+
+                const confirmed = confirm(
+                    "Bạn có chắc chắn muốn xóa cuộc trò chuyện này không?\n" +
+                    "Toàn bộ tin nhắn trong cuộc trò chuyện sẽ bị xóa."
+                );
+
+                if (!confirmed) return;
+
+                try {
+                    const headers = {
+                        "Accept": "application/json"
+                    };
+
+                    if (csrfToken && csrfHeader) {
+                        headers[csrfHeader] = csrfToken;
+                    }
+
+                    const response = await fetch(
+                        "/chatbot/api/history/" +
+                        encodeURIComponent(item.sessionId),
+                        {
+                            method: "DELETE",
+                            credentials: "same-origin",
+                            headers: headers
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("HTTP " + response.status);
+                    }
+
+                    // Nếu đang xem cuộc trò chuyện vừa xóa,
+                    // xóa nội dung đang hiển thị.
+                    if (activeHistorySessionId === item.sessionId) {
+                        activeHistorySessionId = null;
+                        messages.replaceChildren();
+
+                        welcome.style.display = "";
+                        suggestionArea.style.display = "";
+                    }
+
+                    await loadChatHistory();
+
+                } catch (error) {
+                    console.error("Lỗi xóa lịch sử:", error);
+                    alert("Không thể xóa cuộc trò chuyện. Vui lòng thử lại.");
+                }
+            });
+
+            menu.appendChild(deleteButton);
+
+            wrapper.append(button, menuButton, menu);
+            chatHistoryList.appendChild(wrapper);
+        });
+    } catch (error) {
+        console.error("Lỗi tải lịch sử:", error);
+        chatHistoryList.replaceChildren();
+
+        const errorMessage = document.createElement("div");
+        errorMessage.className = "history-empty";
+        errorMessage.textContent =
+            "Không tải được lịch sử. Hãy kiểm tra API /chatbot/api/history.";
+        chatHistoryList.appendChild(errorMessage);
+    }
+}
+
+async function openSavedConversation(sessionId, selectedButton) {
+    if (!sessionId) return;
+
+    try {
+        const response = await fetch(
+            "/chatbot/api/history/" + encodeURIComponent(sessionId),
+            {
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const history = await response.json();
+
+        // Xóa tin nhắn đang hiển thị, không gọi Gemini.
+        messages.replaceChildren();
+        welcome.style.display = "none";
+        suggestionArea.style.display = "none";
+
+        activeHistorySessionId = sessionId;
+
+        document.querySelectorAll(".history-item").forEach(button => {
+            button.classList.remove("active");
+        });
+        selectedButton.classList.add("active");
+
+        history.forEach(item => {
+            addMessage("user", item.userMessage || "");
+            addMessage(
+                "bot",
+                item.botReply || "Chưa có câu trả lời được lưu."
+            );
+        });
+
+        messages.scrollTop = messages.scrollHeight;
+    } catch (error) {
+        console.error("Lỗi mở lịch sử:", error);
+        alert("Không thể tải lịch sử trò chuyện. Vui lòng thử lại.");
+    }
+}
+
+refreshHistoryButton.addEventListener("click", loadChatHistory);
+
+// Script nằm cuối body nên gọi trực tiếp là đủ.
+loadChatHistory();
+
+</script>
+</body>
+</html>

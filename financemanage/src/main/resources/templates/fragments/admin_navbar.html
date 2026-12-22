@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<aside class="sidebar" th:fragment="adminSidebar">
+
+    <!-- LOGO -->
+    <div class="logo">
+        <div class="logo-icon">💰</div>
+        <span>FinanceManage</span>
+    </div>
+
+    <!-- MENU -->
+    <nav class="sidebar-menu">
+
+        <!-- Tổng quan -->
+        <a th:href="@{/admin/}"
+           class="menu-item"
+           th:classappend="${currentPage == 'dashboard'} ? ' active' : ''">
+
+            <span class="menu-icon">📊</span>
+            <span>Thống kê</span>
+        </a>
+
+        <!-- Danh mục -->
+        <a th:href="@{/admin/categories}"
+           class="menu-item"
+           th:classappend="${currentPage == 'categories'} ? ' active' : ''">
+
+            <span class="menu-icon">🏷️</span>
+            <span>Danh mục</span>
+        </a>
+
+        <!-- Người dùng -->
+        <a th:href="@{/admin/users}"
+           class="menu-item"
+           th:classappend="${currentPage == 'users'} ? ' active' : ''">
+
+            <span class="menu-icon">👥</span>
+            <span>Người dùng</span>
+        </a>
+        <!-- Thông báo -->
+        <a th:href="@{/admin/announcements}"
+        class="menu-item"
+        th:classappend="${currentPage == 'announcements'} ? ' active' : ''">
+
+            <span class="menu-icon">📢</span>
+            <span>Thông báo</span>
+        </a>
+
+
+    </nav>
+
+    <!-- BOTTOM -->
+    <div class="sidebar-bottom">
+
+        <!-- THÔNG TIN TÀI KHOẢN -->
+        <div class="user-box">
+
+            <!-- AVATAR -->
+            <div class="user-avatar">
+
+                <img th:if="${user != null
+                             and user.avatar != null
+                             and !#strings.isEmpty(user.avatar)}"
+                     th:src="${user.avatar == 'default_avatar.png'
+                             ? '/uploads/avatar/default_avatar.png'
+                             : '/uploads/avatars/' + user.avatar}"
+                     alt="Avatar">
+
+                <!-- Ảnh dự phòng nếu chưa có avatar -->
+                <img th:unless="${user != null
+                                 and user.avatar != null
+                                 and !#strings.isEmpty(user.avatar)}"
+                     th:src="@{/uploads/avatar/default_avatar.png}"
+                     alt="Avatar mặc định">
+
+            </div>
+
+            <!-- TÊN NGƯỜI DÙNG -->
+            <div class="user-info">
+
+                <strong>
+                    Quản trị viên
+                </strong>
+
+                <span>Quản trị hệ thống</span>
+
+            </div>
+
+        </div>
+
+        <!-- ĐĂNG XUẤT -->
+        <form th:action="@{/logout}" method="post">
+
+            <button type="submit" class="logout-button">
+                <span>🚪</span>
+                Đăng xuất
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>
+
+</body>
+</html>

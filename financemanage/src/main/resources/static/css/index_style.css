@@ -1,0 +1,1065 @@
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7f6;
+    color: #17231d;
+}
+
+
+
+
+/* =========================================================
+   MAIN CONTENT
+========================================================= */
+
+.main-content {
+    margin-left: 250px;
+
+    min-height: 100vh;
+
+    padding: 48px 50px;
+}
+
+.content-container {
+    max-width: 1400px;
+
+    margin: 0 auto;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.page-header {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 34px;
+}
+
+.page-header h1 {
+    font-size: 32px;
+
+    color: #17231d;
+
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: #718078;
+
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   BUTTON
+========================================================= */
+
+.btn-primary {
+    border: none;
+
+    background: #16a34a;
+
+    color: white;
+
+    padding: 13px 21px;
+
+    border-radius: 9px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    background: #15803d;
+
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   TOTAL BALANCE
+========================================================= */
+
+.total-balance {
+    background: white;
+
+    border: 1px solid #e3e9e5;
+
+    border-radius: 15px;
+
+    padding: 30px 38px;
+
+    margin-bottom: 48px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.balance-label {
+    color: #718078;
+
+    font-size: 15px;
+
+    margin-bottom: 8px;
+}
+
+.balance-value {
+    color: #17231d;
+
+    font-size: 38px;
+
+    font-weight: 700;
+
+    letter-spacing: -0.5px;
+
+    margin-bottom: 7px;
+}
+
+.balance-description {
+    color: #9aa59e;
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+.section-header {
+    margin-bottom: 22px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    font-size: 23px;
+    font-weight: 700;
+
+    color: #17231d;
+}
+
+.wallet-count {
+    background: #e7f6eb;
+
+    color: #16803c;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    padding: 5px 11px;
+
+    border-radius: 20px;
+}
+
+
+/* =========================================================
+   WALLET GRID
+========================================================= */
+
+.wallet-grid {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 22px;
+}
+
+
+/* =========================================================
+   WALLET CARD
+========================================================= */
+
+.wallet-card {
+    min-height: 265px;
+
+    background: white;
+
+    border: 1px solid #e2e8e4;
+
+    border-radius: 15px;
+
+    padding: 28px;
+
+    transition: all 0.2s ease;
+}
+
+.wallet-card:hover {
+    border-color: #b7dfc2;
+
+    box-shadow: 0 8px 25px rgba(22, 163, 74, 0.08);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================================================
+   WALLET TOP
+========================================================= */
+
+.wallet-top {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: flex-start;
+
+    margin-bottom: 24px;
+}
+
+.wallet-icon {
+    width: 58px;
+    height: 58px;
+
+    border-radius: 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 27px;
+}
+
+.cash-icon {
+    background: #dcfce7;
+}
+
+.bank-icon {
+    background: #e8f1ff;
+}
+
+.ewallet-icon {
+    background: #fef3c7;
+}
+
+.other-icon {
+    background: #f3e8ff;
+}
+
+
+/* =========================================================
+   MORE BUTTON
+========================================================= */
+
+.more-button {
+    border: none;
+
+    background: transparent;
+
+    color: #7b8780;
+
+    font-size: 23px;
+
+    cursor: pointer;
+
+    padding: 0 3px;
+}
+
+.more-button:hover {
+    color: #16a34a;
+}
+
+
+/* =========================================================
+   WALLET INFORMATION
+========================================================= */
+
+.wallet-type {
+    color: #93a099;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    letter-spacing: 0.5px;
+
+    margin-bottom: 7px;
+}
+
+.wallet-card h3 {
+    color: #17231d;
+
+    font-size: 19px;
+
+    margin-bottom: 14px;
+}
+
+.wallet-balance {
+    color: #16a34a;
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    margin-bottom: 7px;
+}
+
+.wallet-description {
+    color: #929d96;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   ADD WALLET CARD
+========================================================= */
+
+.add-wallet-card {
+    min-height: 265px;
+
+    border: 2px dashed #cdd8d1;
+
+    border-radius: 15px;
+
+    background: #fafcfb;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.add-wallet-card:hover {
+    border-color: #16a34a;
+
+    background: #f0fdf4;
+}
+
+.add-wallet-icon {
+    width: 55px;
+    height: 55px;
+
+    border-radius: 50%;
+
+    background: #dcfce7;
+
+    color: #16a34a;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 28px;
+
+    margin-bottom: 14px;
+}
+
+.add-wallet-card h3 {
+    color: #17231d;
+
+    font-size: 17px;
+
+    margin-bottom: 6px;
+}
+
+.add-wallet-card p {
+    color: #8d9992;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .wallet-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+@media (max-width: 800px) {
+
+    .main-content {
+        margin-left: 75px;
+
+        padding: 30px 25px;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .main-content {
+        padding: 25px 18px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+
+        gap: 20px;
+
+        flex-direction: column;
+    }
+
+    .wallet-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .total-balance {
+        padding: 25px;
+    }
+
+    .balance-value {
+        font-size: 30px;
+    }
+
+}
+
+
+/* =========================================================
+   DROPDOWN MENU
+========================================================= */
+
+.user-menu {
+    position: absolute;
+
+    right: 0;
+    bottom: 55px;
+
+    width: 150px;
+
+    background: #ffffff;
+
+    border: 1px solid #e3e9e5;
+    border-radius: 10px;
+
+    padding: 6px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
+
+    display: none;
+
+    z-index: 100;
+}
+
+
+/* Khi menu được mở */
+
+.user-menu.show {
+    display: block;
+}
+
+
+/* Form */
+
+.user-menu form {
+    width: 100%;
+}
+
+
+/* Logout button */
+
+.logout-button {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 10px 11px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: transparent;
+
+    color: #dc2626;
+
+    font-size: 14px;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.logout-button:hover {
+    background: #fef2f2;
+}
+
+.logout-button span:first-child {
+    font-size: 16px;
+}
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* =========================
+   WALLET MENU
+   ========================= */
+
+.wallet-menu-container {
+    position: relative;
+}
+
+.wallet-menu {
+    position: absolute;
+    top: 35px;
+    right: 0;
+
+    min-width: 130px;
+
+    background: white;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 8px;
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+
+    display: none;
+
+    z-index: 100;
+}
+
+.wallet-menu.show {
+    display: block;
+}
+
+.wallet-menu button {
+    width: 100%;
+
+    padding: 10px 14px;
+
+    border: none;
+
+    background: transparent;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    font-size: 14px;
+}
+
+.wallet-menu button:hover {
+    background: #f5f5f5;
+}
+
+
+/* =========================
+   MODAL
+   ========================= */
+
+.wallet-modal-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.45);
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    z-index: 1000;
+}
+
+.wallet-modal-overlay.show {
+    display: flex;
+}
+
+.wallet-modal {
+    width: 450px;
+
+    max-width: calc(100% - 40px);
+
+    background: white;
+
+    border-radius: 14px;
+
+    padding: 25px;
+
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+
+/* HEADER */
+
+.wallet-modal-header {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 25px;
+}
+
+.wallet-modal-header h2 {
+    margin: 0;
+}
+
+.modal-close {
+    border: none;
+
+    background: transparent;
+
+    font-size: 26px;
+
+    cursor: pointer;
+}
+
+
+/* FORM */
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 7px;
+
+    font-weight: 600;
+}
+
+.form-group input:not([type="checkbox"]),
+.form-group select,
+.form-group textarea {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 11px 12px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2563eb;
+}
+
+
+/* BUTTON */
+
+.modal-actions {
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    margin-top: 25px;
+}
+
+.btn-cancel {
+    padding: 10px 18px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    background: white;
+
+    cursor: pointer;
+}
+
+/* Bỏ gạch chân các nút thêm ví */
+.btn-primary,
+.add-wallet-card {
+    text-decoration: none;
+}
+
+/* Giữ nút không bị gạch chân khi hover hoặc đã truy cập */
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:visited,
+.add-wallet-card:hover,
+.add-wallet-card:focus,
+.add-wallet-card:visited {
+    text-decoration: none;
+}
+/* ==================== MODAL OVERLAY ==================== */
+.wallet-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+
+    overflow-y: auto;
+}
+
+.wallet-modal-overlay.show {
+    display: flex;
+}
+
+/* ==================== MODAL CONTAINER ==================== */
+.wallet-modal {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+
+    padding: 28px;
+    background: #ffffff;
+    border-radius: 18px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+
+    animation: walletModalAppear 0.25s ease-out;
+    box-sizing: border-box;
+}
+
+@keyframes walletModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ==================== HEADER ==================== */
+.wallet-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.wallet-modal-header h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* Nút X đóng modal */
+.wallet-modal .modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 38px;
+    height: 38px;
+    padding: 0;
+
+    color: #6b7280;
+    background: #f3f4f6;
+    border: none;
+    border-radius: 50%;
+
+    font-size: 27px;
+    font-weight: 400;
+    line-height: 1;
+    text-decoration: none !important;
+
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.wallet-modal .modal-close:hover,
+.wallet-modal .modal-close:focus,
+.wallet-modal .modal-close:visited {
+    color: #dc2626;
+    background: #fee2e2;
+    text-decoration: none !important;
+    outline: none;
+}
+
+/* ==================== FORM ==================== */
+.wallet-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.wallet-modal .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wallet-modal .form-group label {
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.wallet-modal .form-group input:not([type="checkbox"]),
+.wallet-modal .form-group select,
+.wallet-modal .form-group textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 12px 14px;
+
+    color: #111827;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wallet-modal .form-group input:not([type="checkbox"]),
+.wallet-modal .form-group select {
+    min-height: 45px;
+}
+
+.wallet-modal .form-group textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.wallet-modal .form-group input:focus,
+.wallet-modal .form-group select:focus,
+.wallet-modal .form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.wallet-modal .form-group input::placeholder,
+.wallet-modal .form-group textarea::placeholder {
+    color: #9ca3af;
+}
+
+/* ==================== BUTTON AREA ==================== */
+.wallet-modal .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 8px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+/* Nút Hủy */
+.wallet-modal .modal-actions .btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 43px;
+    padding: 0 20px;
+    box-sizing: border-box;
+
+    color: #374151;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none !important;
+
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.wallet-modal .modal-actions .btn-cancel:hover,
+.wallet-modal .modal-actions .btn-cancel:focus,
+.wallet-modal .modal-actions .btn-cancel:visited {
+    color: #111827;
+    background: #f3f4f6;
+    border-color: #9ca3af;
+    text-decoration: none !important;
+    outline: none;
+}
+
+/* Nút Thêm ví / Lưu thay đổi */
+.wallet-modal .modal-actions .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 43px;
+    padding: 0 22px;
+    box-sizing: border-box;
+
+    color: #ffffff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wallet-modal .modal-actions .btn-primary:hover {
+    color: #ffffff;
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.wallet-modal .modal-actions .btn-primary:focus {
+    outline: 3px solid rgba(37, 99, 235, 0.2);
+    outline-offset: 2px;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 520px) {
+    .wallet-modal-overlay {
+        padding: 12px;
+    }
+
+    .wallet-modal {
+        max-height: calc(100vh - 24px);
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .wallet-modal-header h2 {
+        font-size: 20px;
+    }
+
+    .wallet-modal .modal-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .wallet-modal .modal-actions .btn-cancel,
+    .wallet-modal .modal-actions .btn-primary {
+        width: 100%;
+    }
+}
+/* Bỏ gạch chân các liên kết trong thẻ Ví */
+.wallet-card a,
+.wallet-card a:hover,
+.wallet-card a:focus,
+.wallet-card a:visited,
+.wallet-card a:active {
+    text-decoration: none !important;
+}
+
+/* Nếu nút Sửa có class riêng */
+.wallet-card .btn-edit,
+.wallet-card .btn-edit:hover,
+.wallet-card .btn-edit:focus,
+.wallet-card .btn-edit:visited,
+.wallet-card .btn-edit:active {
+    text-decoration: none !important;
+}
+
+/* =========================================================
+   MONEY INPUT - Ô NHẬP SỐ TIỀN
+========================================================= */
+
+.money-input {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2px;
+}
+
+.money-input:focus {
+    outline: none;
+}
+
+/* Hiển thị rõ ràng khi nhập tiền */
+.money-input::placeholder {
+    color: #9ca3af;
+    font-weight: 400;
+}
+/* ================= WALLET ALERT ================= */
+
+.wallet-alert {
+    padding: 14px 18px;
+    margin: 20px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.wallet-alert-success {
+    color: #166534;
+    background-color: #dcfce7;
+    border: 1px solid #86efac;
+}
+
+.wallet-alert-error {
+    color: #991b1b;
+    background-color: #fee2e2;
+    border: 1px solid #fca5a5;
+}

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý mục tiêu - FinanceManage</title>
+
+    <link rel="stylesheet" th:href="@{/css/index_style.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar_style.css}">
+    <link rel="stylesheet" th:href="@{/css/saving_goal_style.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <!-- NAVBAR -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="main-content">
+        <div class="goal-page">
+
+            <!-- HEADER -->
+            <header class="goal-page-header">
+                <div>
+                    <span class="goal-eyebrow">KẾ HOẠCH TÀI CHÍNH</span>
+
+                    <h1>Quản lý mục tiêu</h1>
+
+                    <p>
+                        Lập kế hoạch tiết kiệm, theo dõi tiến độ
+                        và chủ động đạt được những điều bạn mong muốn.
+                    </p>
+                </div>
+
+                <a th:href="@{/saving-goals/create}"
+                   class="goal-btn goal-btn-primary">
+                    <span>＋</span> Tạo mục tiêu
+                </a>
+            </header>
+
+            <!-- THÔNG BÁO THÀNH CÔNG -->
+            <div class="goal-flash goal-flash-success"
+                 th:if="${goalSuccess != null}"
+                 th:text="${goalSuccess}">
+                Thao tác thành công.
+            </div>
+
+            <!-- THÔNG BÁO LỖI -->
+            <div class="goal-flash goal-flash-error"
+                 th:if="${goalError != null
+                    and modalMode != 'create'
+                    and modalMode != 'edit'}"
+                 th:text="${goalError}">
+                Đã xảy ra lỗi.
+            </div>
+
+            <!-- =================================================
+                 SUMMARY
+            ================================================== -->
+            <section class="goal-summary">
+
+                <!-- ĐANG THỰC HIỆN -->
+                <article class="goal-summary-card">
+                    <div class="goal-summary-icon purple">◎</div>
+
+                    <div>
+                        <p>Đang thực hiện</p>
+
+                        <strong th:text="${#lists.size(activeGoals)}">0</strong>
+
+                        <span> mục tiêu</span>
+                    </div>
+                </article>
+
+                <!-- ĐÃ HOÀN THÀNH -->
+                <article class="goal-summary-card">
+                    <div class="goal-summary-icon green">✓</div>
+
+                    <div>
+                        <p>Đã hoàn thành</p>
+
+                        <strong th:text="${#lists.size(completedGoals)}">0</strong>
+
+                        <span> mục tiêu</span>
+                    </div>
+                </article>
+
+                <!-- TỔNG MỤC TIÊU -->
+                <article class="goal-summary-card">
+                    <div class="goal-summary-icon gray">↗</div>
+
+                    <div>
+                        <p>Tổng mục tiêu</p>
+
+                        <strong th:text="${#lists.size(activeGoals)
+                            + #lists.size(completedGoals)}">0</strong>
+
+                        <span> mục tiêu</span>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- =================================================
+                 TABS
+            ================================================== -->
+            <nav class="goal-tabs" aria-label="Trạng thái mục tiêu">
+
+                <button type="button"
+                        class="goal-tab active"
+                        data-tab="active">
+
+                    Đang thực hiện
+
+                    <span th:text="${#lists.size(activeGoals)}">0</span>
+                </button>
+
+                <button type="button"
+                        class="goal-tab"
+                        data-tab="completed">
+
+                    Đã hoàn thành
+
+                    <span th:text="${#lists.size(completedGoals)}">0</span>
+                </button>
+
+            </nav>
+
+            <!-- =================================================
+                 MỤC TIÊU ĐANG THỰC HIỆN
+            ================================================== -->
+            <section id="activeGoalsSection" class="goal-section">
+
+                <!-- DANH SÁCH TRỐNG -->
+                <div class="goal-empty"
+                     th:if="${#lists.isEmpty(activeGoals)}">
+
+                    <div class="goal-empty-icon">◎</div>
+
+                    <h3>Chưa có mục tiêu nào</h3>
+
+                    <p>
+                        Bắt đầu bằng cách tạo mục tiêu tiết kiệm đầu tiên.
+                    </p>
+
+                    <a th:href="@{/saving-goals/create}"
+                       class="goal-btn goal-btn-primary">
+                        ＋ Tạo mục tiêu
+                    </a>
+                </div>
+
+                <!-- DANH SÁCH MỤC TIÊU -->
+                <div class="goal-grid"
+                     th:unless="${#lists.isEmpty(activeGoals)}">
+
+                    <article class="goal-card"
+                             th:each="goal : ${activeGoals}">
+
+                        <!-- TRẠNG THÁI -->
+                        <div class="goal-card-top">
+
+                            <div class="goal-type-icon"
+                                 th:classappend="${goal.goalType == 'PURCHASE'
+                                    ? ' purchase' : ' saving'}">
+
+                                <span th:if="${goal.goalType == 'SAVING'}">◈</span>
+
+                                <span th:if="${goal.goalType == 'PURCHASE'}">⌂</span>
+                            </div>
+
+                            <span class="goal-status active">
+                                Đang thực hiện
+                            </span>
+                        </div>
+
+                        <!-- TÊN MỤC TIÊU -->
+                        <div class="goal-card-heading">
+
+                            <h3 th:text="${goal.name}">
+                                Mua laptop mới
+                            </h3>
+
+                            <p th:text="${goal.goalType == 'PURCHASE'
+                                ? 'Mục tiêu mua sắm'
+                                : 'Mục tiêu tiết kiệm'}">
+                                Mục tiêu tiết kiệm
+                            </p>
+                        </div>
+
+                        <!-- SỐ TIỀN MỤC TIÊU -->
+                        <div class="goal-target">
+
+                            <span>Số tiền mục tiêu</span>
+
+                            <strong th:text="${#numbers.formatDecimal(
+                                goal.targetAmount, 0, 'COMMA', 0, 'POINT'
+                            ) + ' ₫'}">
+                                20.000.000 ₫
+                            </strong>
+                        </div>
+
+                        <!-- TIẾN ĐỘ -->
+                        <div class="goal-progress-label">
+
+                            <span>Tiến độ tích lũy</span>
+
+                            <strong th:text="${goalProgressMap[goal.id] + '%'}">
+                                25%
+                            </strong>
+                        </div>
+
+                        <div class="goal-progress-track">
+
+                            <div class="goal-progress-fill"
+                                 th:style="|width: ${goalProgressMap[goal.id]}%;|">
+                            </div>
+                        </div>
+
+                        <!-- ĐÃ TÍCH LŨY / CÒN THIẾU -->
+                        <div class="goal-amount-grid">
+
+                            <div>
+                                <span>Đã tích lũy</span>
+
+                                <strong class="goal-current"
+                                        th:text="${#numbers.formatDecimal(
+                                            goalCurrentAmountMap[goal.id],
+                                            0, 'COMMA', 0, 'POINT'
+                                        ) + ' ₫'}">
+                                    5.000.000 ₫
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Còn thiếu</span>
+
+                                <strong th:text="${#numbers.formatDecimal(
+                                    goalRemainingAmountMap[goal.id],
+                                    0, 'COMMA', 0, 'POINT'
+                                ) + ' ₫'}">
+                                    15.000.000 ₫
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <!-- KẾ HOẠCH -->
+                        <div class="goal-plan-box">
+
+                            <div>
+                                <span>Kế hoạch mỗi kỳ</span>
+
+                                <strong th:text="${#numbers.formatDecimal(
+                                    goal.plannedAmount,
+                                    0, 'COMMA', 0, 'POINT'
+                                ) + ' ₫'}">
+                                    1.000.000 ₫
+                                </strong>
+                            </div>
+
+                            <span class="goal-frequency"
+                                  th:text="${goal.frequency == 'DAILY'
+                                    ? 'Mỗi ngày'
+                                    : (goal.frequency == 'WEEKLY'
+                                        ? 'Mỗi tuần' : 'Mỗi tháng')}">
+                                Mỗi tháng
+                            </span>
+                        </div>
+
+                        <!-- HẠN HOÀN THÀNH -->
+                        <div class="goal-deadline">
+
+                            <span>◷ Hạn hoàn thành</span>
+
+                            <strong th:text="${#temporals.format(
+                                goal.deadline, 'dd/MM/yyyy'
+                            )}">
+                                31/12/2026
+                            </strong>
+                        </div>
+
+                        <!-- NÚT CHỨC NĂNG -->
+                        <div class="goal-card-actions">
+
+                            <a th:href="@{/saving-goals/{id}(id=${goal.id})}"
+                               class="goal-btn goal-btn-secondary">
+                                Chi tiết
+                            </a>
+
+                            <a th:href="@{/saving-goals/{id}/contribute(id=${goal.id})}"
+                               class="goal-btn goal-btn-primary">
+                                ＋ Góp tiền
+                            </a>
+                        </div>
+
+                        <!-- SỬA / ĐIỀU CHỈNH / XÓA -->
+                        <div class="goal-card-footer">
+
+                            <a th:href="@{/saving-goals/edit/{id}(id=${goal.id})}">
+                                Sửa thông tin
+                            </a>
+
+
+                            <form th:action="@{/saving-goals/{id}/delete(id=${goal.id})}"
+                                  method="post"
+                                  onsubmit="return confirm(
+                                      'Bạn có chắc chắn muốn xóa vĩnh viễn mục tiêu này? Lịch sử góp tiền và lịch sử kế hoạch sẽ bị xóa. Các khoản tiền còn được giữ sẽ được hoàn về ví nguồn.'
+                                  );">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <button type="submit"
+                                        class="goal-text-danger">
+                                    🗑 Xóa mục tiêu
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </article>
+                </div>
+            </section>
+
+            <!-- =================================================
+                 MỤC TIÊU ĐÃ HOÀN THÀNH
+            ================================================== -->
+            <section id="completedGoalsSection"
+                     class="goal-section"
+                     style="display: none;">
+
+                <!-- DANH SÁCH TRỐNG -->
+                <div class="goal-empty"
+                     th:if="${#lists.isEmpty(completedGoals)}">
+
+                    <div class="goal-empty-icon">✓</div>
+
+                    <h3>Chưa có mục tiêu hoàn thành</h3>
+
+                    <p>
+                        Những mục tiêu đạt được sẽ được lưu tại đây.
+                    </p>
+                </div>
+
+                <!-- DANH SÁCH MỤC TIÊU ĐÃ HOÀN THÀNH -->
+                <div class="goal-grid"
+                     th:unless="${#lists.isEmpty(completedGoals)}">
+
+                    <article class="goal-card goal-card-completed"
+                             th:each="goal : ${completedGoals}">
+
+                        <!-- TRẠNG THÁI -->
+                        <div class="goal-card-top">
+
+                            <div class="goal-type-icon saving">✓</div>
+
+                            <span class="goal-status completed">
+                                Đã hoàn thành
+                            </span>
+                        </div>
+
+                        <!-- TÊN MỤC TIÊU -->
+                        <div class="goal-card-heading">
+
+                            <h3 th:text="${goal.name}">
+                                Mục tiêu
+                            </h3>
+
+                            <p th:text="${goal.goalType == 'PURCHASE'
+                                ? 'Mục tiêu mua sắm'
+                                : 'Mục tiêu tiết kiệm'}">
+                                Mục tiêu tiết kiệm
+                            </p>
+                        </div>
+
+                        <!-- SỐ TIỀN MỤC TIÊU -->
+                        <div class="goal-target">
+
+                            <span>Số tiền mục tiêu</span>
+
+                            <strong th:text="${#numbers.formatDecimal(
+                                goal.targetAmount, 0, 'COMMA', 0, 'POINT'
+                            ) + ' ₫'}">
+                                20.000.000 ₫
+                            </strong>
+                        </div>
+
+                        <!-- TIẾN ĐỘ -->
+                        <div class="goal-progress-label">
+
+                            <span>Tiến độ</span>
+
+                            <strong>100%</strong>
+                        </div>
+
+                        <div class="goal-progress-track">
+
+                            <div class="goal-progress-fill completed-fill"
+                                 style="width: 100%;">
+                            </div>
+                        </div>
+
+                        <!-- THÔNG BÁO HOÀN THÀNH -->
+                        <div class="goal-completed-note">
+                            ✓ Mục tiêu đã đạt được.
+                            Tiền đã được hoàn về các ví nguồn.
+                        </div>
+
+                        <!-- NGÀY TẠO -->
+                        <div class="goal-deadline">
+
+                            <span>Ngày tạo</span>
+
+                            <strong th:text="${#temporals.format(
+                                goal.createdAt, 'dd/MM/yyyy'
+                            )}">
+                                01/10/2026
+                            </strong>
+                        </div>
+
+                        <!-- XEM CHI TIẾT -->
+                        <div class="goal-card-actions">
+
+                            <a th:href="@{/saving-goals/{id}(id=${goal.id})}"
+                               class="goal-btn goal-btn-secondary">
+                                Xem chi tiết
+                            </a>
+                        </div>
+
+                        <!-- XÓA VĨNH VIỄN -->
+                        <div class="goal-card-footer">
+
+                            <form th:action="@{/saving-goals/{id}/delete(id=${goal.id})}"
+                                  method="post"
+                                  onsubmit="return confirm(
+                                      'Bạn có chắc chắn muốn xóa vĩnh viễn mục tiêu đã hoàn thành này? Toàn bộ lịch sử của mục tiêu sẽ bị xóa.'
+                                  );">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <button type="submit"
+                                        class="goal-text-danger">
+                                    🗑 Xóa mục tiêu
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </article>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- MODAL TẠO / SỬA MỤC TIÊU -->
+<div th:replace="~{fragments/saving_goal_modal :: savingGoalModal}"></div>
+
+<!-- =================================================
+     CHUYỂN TAB
+================================================== -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const tabs = document.querySelectorAll(".goal-tab");
+
+        const sections = {
+            active: document.getElementById("activeGoalsSection"),
+            completed: document.getElementById("completedGoalsSection")
+        };
+
+        function showGoalTab(tabName) {
+            Object.keys(sections).forEach(function (key) {
+                sections[key].style.display =
+                    key === tabName ? "block" : "none";
+            });
+
+            tabs.forEach(function (tab) {
+                tab.classList.toggle(
+                    "active",
+                    tab.dataset.tab === tabName
+                );
+            });
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener("click", function () {
+                showGoalTab(tab.dataset.tab);
+            });
+        });
+
+        showGoalTab("active");
+    });
+</script>
+
+<script th:src="@{/js/money_format.js}"></script>
+
+</body>
+</html>
